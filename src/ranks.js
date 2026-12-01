@@ -38,7 +38,7 @@ export async function renderRanks(root) {
     const f = {
       he: h("input", { class: "input", value: l.he }), en: h("input", { class: "input", dir: "ltr", value: l.en }),
       min: num(l.min, { min: "0", disabled: l.league === 1 }), win: num(l.win, { min: "0" }), loss: num(l.loss, { min: "0" }),
-      floor: box(l.floor), streak: box(l.streak), aiPercent: num(l.aiPercent, { min: "0", max: "100" }), aiLevel: num(l.aiLevel, { min: "1", max: "10" }),
+      floor: box(l.floor), streak: box(l.streak), aiOnly: box(l.aiOnly), aiPercent: num(l.aiPercent, { min: "0", max: "100" }), aiLevel: num(l.aiLevel, { min: "1", max: "10" }),
       reward: bundleInputs(l.reward), seasonReward: bundleInputs(l.seasonReward)
     };
     return { league: l.league, f, el: [
@@ -48,7 +48,7 @@ export async function renderRanks(root) {
         h("td", { "data-label": t("ranksMin") }, f.min),
         h("td", { "data-label": t("ranksWin") }, f.win),
         h("td", { "data-label": t("ranksLoss") }, f.loss),
-        h("td", { class: "rank-rules", "data-label": t("ranksRules") }, h("label", { class: "check" }, f.floor, t("ranksFloor")), h("label", { class: "check" }, f.streak, t("ranksStreak"))),
+        h("td", { class: "rank-rules", "data-label": t("ranksRules") }, h("label", { class: "check" }, f.floor, t("ranksFloor")), h("label", { class: "check" }, f.streak, t("ranksStreak")), h("label", { class: "check", title: t("ranksAiOnlyHint") }, f.aiOnly, t("ranksAiOnly"))),
         h("td", { "data-label": t("ranksAiPercent") }, f.aiPercent),
         h("td", { "data-label": t("ranksAiLevel") }, f.aiLevel)),
       h("tr", { class: "rank-rewards" },
@@ -72,7 +72,7 @@ export async function renderRanks(root) {
       ...Object.fromEntries(Object.entries(g).map(([k, el]) => [k, k === "firstSeasonStart" ? el.value : Number(el.value)])),
       leagues: rows.map(({ league, f }) => ({
         league, he: f.he.value, en: f.en.value, min: Number(f.min.value), win: Number(f.win.value), loss: Number(f.loss.value),
-        floor: f.floor.checked, streak: f.streak.checked, aiPercent: Number(f.aiPercent.value), aiLevel: Number(f.aiLevel.value),
+        floor: f.floor.checked, streak: f.streak.checked, aiOnly: f.aiOnly.checked, aiPercent: Number(f.aiPercent.value), aiLevel: Number(f.aiLevel.value),
         reward: readBundle(f.reward), seasonReward: readBundle(f.seasonReward)
       }))
     };

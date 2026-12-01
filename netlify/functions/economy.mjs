@@ -7,6 +7,7 @@ import {
 } from "./_lib/economy.mjs";
 import { verifyPlayPurchase } from "./_lib/google.mjs";
 import { requireSupportedClient } from "./_lib/appconfig.mjs";
+import { referralProgress } from "./_lib/referrals.mjs";
 
 /**
  * Economy API.
@@ -57,6 +58,9 @@ export async function handler(event) {
         break;
       case "reward":
         result = await rewardMatch(sql, user.id, body);
+        // a new player who came with a friend's code: enough games pays the friend's gift (never fails the reward)
+        try { await referralProgress(sql, user.id); }
+        catch (e) { console.warn("referral progress failed", e?.message); }
         break;
       case "purchase": {
         const productId = String(body.productId || "");

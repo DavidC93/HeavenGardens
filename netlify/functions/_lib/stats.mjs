@@ -126,10 +126,10 @@ export async function recentGames(sql, userId, limit = 20) {
     turns: Number(r.turns),
     at: r.created_at,
     aiLevel: r.mode === "ai" ? r.ai_level : null,
-    opponent: r.mode !== "online" ? null : {
-      id: r.opponent_id || null,
-      name: r.opponent_nickname || r.opponent_name || null
-    },
+    // the computer has no name, except in the computer-only leagues, where the app gave it a fantasy one
+    opponent: r.mode !== "online"
+      ? (r.opponent_name ? { id: null, name: r.opponent_name } : null)
+      : { id: r.opponent_id || null, name: r.opponent_nickname || r.opponent_name || null },
     // ranked: the points it moved (null while an online win waits for the opponent)
     points: r.rank_result ? Number(r.rank_delta || 0) : null
   }));

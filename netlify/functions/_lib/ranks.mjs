@@ -11,6 +11,8 @@ export const PACK_IDS = ["basic", "big", "premium"];
 
 const L = (league, min, he, en, loss, extra = {}) => ({
   league, min, he, en, win: 30, loss, floor: false, streak: league <= 6, aiPercent: league >= 7 ? 50 : 100, aiLevel: league,
+  // the first leagues play ranked against the computer only (the app searches a moment and shows a fantasy name)
+  aiOnly: league <= 2,
   reward: {}, seasonReward: {}, ...extra
 });
 
@@ -97,6 +99,7 @@ export function normalizeRanks(raw) {
       loss: int(g.loss, 0, 1000, def.loss),
       floor: typeof g.floor === "boolean" ? g.floor : def.floor,
       streak: typeof g.streak === "boolean" ? g.streak : def.streak,
+      aiOnly: typeof g.aiOnly === "boolean" ? g.aiOnly : def.aiOnly,
       aiPercent: int(g.aiPercent, 0, 100, def.aiPercent),
       aiLevel: int(g.aiLevel, 1, 10, def.aiLevel),
       reward: normalizeBundle(g.reward ?? def.reward),
@@ -521,7 +524,7 @@ export async function publicStatus(sql, userId, cfg, loaded) {
     nicknameChosen: !!u?.nickname_chosen,
     aiLevel: aiLevelFor(cfg, row),
     unrankedAiLevel: league.aiLevel,
-    leagues: cfg.leagues.map(l => ({ league: l.league, min: l.min, he: l.he, en: l.en, win: l.win, loss: l.loss, floor: l.floor, aiPercent: l.aiPercent, reward: l.reward, seasonReward: l.seasonReward })),
+    leagues: cfg.leagues.map(l => ({ league: l.league, min: l.min, he: l.he, en: l.en, win: l.win, loss: l.loss, floor: l.floor, aiOnly: l.aiOnly, aiPercent: l.aiPercent, reward: l.reward, seasonReward: l.seasonReward })),
     seasonReward: loaded.seasonReward || null,
     settled: loaded.settled || [],
     // online wins confirmed since the last visit (the opponent answered, or left)
