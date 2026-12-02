@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { ECONOMY, ensureStarter, grantBundle, httpError } from "./economy.mjs";
+import { fill, loadPush, sendOnce } from "./push.mjs";
 
 // Bring a friend. Every player has a personal code (6 letters and digits, no look-alikes). A new player — an account
 // younger than newPlayerDays — enters a friend's code once and gets refereeApples at once. The friend gets
@@ -201,6 +202,14 @@ export async function referralProgress(sql, userId, cfg = null) {
   // the gift first (its key makes a repeat a no-op), then the mark: a failure in between is mended by the next game
   if (cfg.referrerApples > 0) await grantBundle(sql, r.referrer_id, "referral-" + userId, { apples: cfg.referrerApples }, "referral");
   await sql`update referrals set referrer_rewarded_at = now() where referee_id = ${userId} and referrer_rewarded_at is null`;
+  // a notification to the friend's phones (when push is set up and on); it never fails the gift
+  const push = await loadPush(sql).catch(() => null);
+  if (push?.referral.enabled) {
+    const v = { apples: cfg.referrerApples };
+    await sendOnce(sql, r.referrer_id, "referral:" + userId, "referral",
+      { he: { title: fill(push.referral.he.title, v), body: fill(push.referral.he.body, v) }, en: { title: fill(push.referral.en.title, v), body: fill(push.referral.en.body, v) } },
+      { kind: "referral" });
+  }
   return true;
 }
 

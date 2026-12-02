@@ -57,7 +57,7 @@ export function renderPlayerList(root) {
   const count = h("div", { class: "muted small list-count" });
   const search = h("input", { type: "search", class: "input", placeholder: t("searchPlayers"), value: lastQuery });
   const sort = h("select", { class: "input", "aria-label": t("sortBy"), onchange: () => { lastSort = sort.value; run(); } },
-    ["recent", "new", "games", "points", "spent"].map(v => h("option", { value: v, selected: v === lastSort }, t("sort." + v))));
+    ["recent", "new", "games", "points", "spent", "ads"].map(v => h("option", { value: v, selected: v === lastSort }, t("sort." + v))));
   const league = h("select", { class: "input", "aria-label": t("ranksLeague"), onchange: () => { lastLeague = league.value; fill(); } },
     h("option", { value: "" }, t("allLeagues")));
   let timer, data = null;
@@ -80,7 +80,8 @@ export function renderPlayerList(root) {
       bigStat(t("statPlayed"), fmt(s.played), "#c084fc"),
       bigStat(t("statNewWeek"), fmt(s.new_week), "#38bdf8"),
       bigStat(t("statPayers"), fmt(s.payers ?? 0), "#fb923c"),
-      bigStat(t("statRevenue"), usd(s.revenue), "#34d399"));
+      bigStat(t("statRevenue"), usd(s.revenue), "#34d399"),
+      bigStat(t("statAds"), fmt(s.ads?.total ?? 0), "#f472b6", s.ads ? t("statAdsNote", fmt(s.ads.day), fmt(s.ads.week), fmt(s.ads.viewers)) : null));
     if (data.leagues && league.options.length === 1)
       league.append(...data.leagues.map(l => h("option", { value: String(l.league), selected: String(l.league) === lastLeague }, `${l.league} · ${l.he}`)),
         h("option", { value: "none", selected: lastLeague === "none" }, t("ranksNotRanked")));
@@ -116,6 +117,7 @@ function playerCard(p) {
       fact(t("factWins"), p.games ? t("winsOf", fmt(p.wins), fmt(p.games), winRate) : t("noGamesShort")),
       fact(t("factActive"), ago(p.last_active), null, fresh),
       fact(t("factLogin"), signInName(p)),
+      fact(t("factAds"), fmt(p.ads_watched || 0)),
       fact(t("factBuild"), buildName(p.last_client) || "—", null, "", "ltr")),
     h("div", { class: "pcard-wallet" },
       h("span", { class: "coin" }, icon("coin", 14), fmt(p.coins)),
@@ -161,6 +163,7 @@ export async function renderPlayer(root, id) {
         bigStat(t("spentMoney"), usd(data.store?.total), "#34d399"),
         ...rules.rarities.map(r => bigStat(`${t("shards")} · ${rarityName(r.id)}`, fmt(state.shards[r.id]), RARITY_COLORS[r.id]))),
       purchasesPanel(data.store, data.spending),
+      adsPanel(data.ads),
       activityPanel(matchTotals, matches),
       rankPanel(player.id, data.rank, player.nickname, data.leagues, () => renderPlayer(root, id)),
       grantPanel(player.id, show),
@@ -174,6 +177,28 @@ const info = (label, value, dir) => h("div", { class: "info" }, h("div", { class
 
 const bigStat = (label, value, color, note) => h("div", { class: "big-stat", style: { "--c": color } },
   h("div", { class: "big-value" }, value), h("div", { class: "muted small" }, label), note ? h("div", { class: "hint small" }, note) : null);
+
+// ------------------------------------------------------------------ rewarded ads
+
+// "Watch an ad to double the reward": started, watched to the end (Google's confirmation), paid.
+function adsPanel(ads) {
+  if (!ads) return null;
+  const when = d => d ? new Date(d).toLocaleString("he-IL", { dateStyle: "short", timeStyle: "short" }) : "—";
+  const state = a => a.claimed_at ? t("adPaid") : a.verified_at ? t("adWatched") : t("adStarted");
+  return h("section", { class: "panel" },
+    h("h3", { class: "section" }, t("adsTitle")),
+    h("div", { class: "mini-stats" },
+      miniStat(fmt(ads.watched), t("adsWatched")),
+      miniStat(fmt(ads.day), t("adsDay")),
+      miniStat(fmt(ads.week), t("adsWeek")),
+      miniStat(fmt(ads.started - ads.watched), t("adsUnfinished")),
+      miniStat(fmt(ads.coins), t("adsCoins"))),
+    ads.last ? h("div", { class: "muted small" }, t("adsLast"), " ", when(ads.last)) : null,
+    !ads.recent?.length ? h("div", { class: "muted" }, t("adsNone")) :
+      h("div", { class: "table-wrap" }, h("table", { class: "data-table" },
+        h("thead", {}, h("tr", {}, h("th", {}, t("adColWhen")), h("th", {}, t("adColState")), h("th", {}, t("adColCoins")))),
+        h("tbody", {}, ads.recent.map(a => h("tr", {}, h("td", {}, when(a.created_at)), h("td", {}, state(a)), h("td", {}, a.claimed_at ? fmt(a.coins) : "—")))))));
+}
 
 // ------------------------------------------------------------------ purchases and spending
 

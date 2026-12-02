@@ -18,7 +18,8 @@ export const LIMITS = {
   ranked: { limit: 60, windowSeconds: 60 },          // per user (the leaderboard: per IP for guests)
   profile: { limit: 60, windowSeconds: 60 },         // per user: statistics and profiles
   support: { limit: 5, windowSeconds: 3600 },         // per IP: messages to support
-  referral: { limit: 30, windowSeconds: 60 },        // per user: bring a friend (codes are guessed one per request)
+  referral: { limit: 30, windowSeconds: 60 },
+  daily: { limit: 30, windowSeconds: 60 },           // per user: the daily bonus        // per user: bring a friend (codes are guessed one per request)
   matchSync: { limit: 300, windowSeconds: 60 },      // per IP: a match on the server mailbox asks about once a second (two phones may share Wi-Fi)
 };
 

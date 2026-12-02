@@ -53,14 +53,19 @@ export async function playGamesPlayer(authCode, fetchImpl = fetch) {
 
 // ------------------------------------------------------------------ service account (Play Developer API)
 
-let cachedToken = null;
+const cachedTokens = new Map();
 
-/** OAuth access token for the service account (JWT bearer grant), cached until shortly before it expires. */
-export async function serviceAccountToken(scope, fetchImpl = fetch) {
-  if (cachedToken && cachedToken.scope === scope && cachedToken.expires > Date.now() + 60_000) return cachedToken.token;
+/**
+ * OAuth access token for a service account (JWT bearer grant), cached until shortly before it expires. The key is the
+ * JSON in the environment variable envName: the Play purchases account by default, FCM_SERVICE_ACCOUNT for push.
+ */
+export async function serviceAccountToken(scope, fetchImpl = fetch, envName = "GOOGLE_PLAY_SERVICE_ACCOUNT", notConfigured = "iap_not_configured") {
+  const cacheKey = envName + " " + scope;
+  const cachedToken = cachedTokens.get(cacheKey);
+  if (cachedToken && cachedToken.expires > Date.now() + 60_000) return cachedToken.token;
   let key;
-  try { key = JSON.parse(requiredEnv("GOOGLE_PLAY_SERVICE_ACCOUNT", "iap_not_configured")); }
-  catch (e) { if (e.publicCode) throw e; throw failure(503, "iap_not_configured", "service account JSON is invalid"); }
+  try { key = JSON.parse(requiredEnv(envName, notConfigured)); }
+  catch (e) { if (e.publicCode) throw e; throw failure(503, notConfigured, "service account JSON is invalid"); }
   const now = Math.floor(Date.now() / 1000);
   const b64 = obj => Buffer.from(JSON.stringify(obj)).toString("base64url");
   const unsigned = `${b64({ alg: "RS256", typ: "JWT" })}.${b64({
@@ -74,8 +79,14 @@ export async function serviceAccountToken(scope, fetchImpl = fetch) {
   });
   if (!res.ok) throw failure(502, "iap_auth_failed", `service account token failed (${res.status})`);
   const body = await res.json();
-  cachedToken = { scope, token: body.access_token, expires: Date.now() + (body.expires_in || 3600) * 1000 };
-  return cachedToken.token;
+  cachedTokens.set(cacheKey, { token: body.access_token, expires: Date.now() + (body.expires_in || 3600) * 1000 });
+  return body.access_token;
+}
+
+/** The Firebase project of the push service account (its "project_id"), or null when push is not set up. */
+export function pushProjectId() {
+  try { return JSON.parse(process.env.FCM_SERVICE_ACCOUNT || "null")?.project_id || null; }
+  catch { return null; }
 }
 
 // ------------------------------------------------------------------ Play Store purchases

@@ -6,6 +6,7 @@ import { loadRules } from "./rules.js";
 import { loadCards, renderCardList, renderCardEditor, isDirty, clearDirty } from "./cards.js";
 import { renderPlayerList, renderPlayer } from "./players.js";
 import { renderSettings } from "./settings.js";
+import { renderPush } from "./push.js";
 import { renderAi, renderAiDeck } from "./ai.js";
 import { renderRanks } from "./ranks.js";
 import { renderSupport } from "./support.js";
@@ -62,6 +63,7 @@ function renderShell() {
     h("a", { href: "#/ai", "data-tab": "ai" }, icon("sword"), t("ai")),
     h("a", { href: "#/ranks", "data-tab": "ranks" }, icon("shield"), t("ranks")),
     h("a", { href: "#/support", "data-tab": "support" }, icon("mail"), t("supportTab")),
+    h("a", { href: "#/push", "data-tab": "push" }, icon("bell"), t("pushTab")),
     h("a", { href: "#/errors", "data-tab": "errors" }, icon("bug"), t("errorsTab")),
     h("a", { href: "#/settings", "data-tab": "settings" }, icon("refresh"), t("settings")));
   clear(app).append(
@@ -90,6 +92,7 @@ function route() {
   window.scrollTo(0, 0);
   if (section === "settings") renderSettings(view);
   else if (section === "support") renderSupport(view);
+  else if (section === "push") renderPush(view);
   else if (section === "errors") renderErrors(view);
   else if (section === "ranks") renderRanks(view);
   else if (section === "ai") id ? renderAiDeck(view, decodeURIComponent(id)) : renderAi(view);

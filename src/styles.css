@@ -473,3 +473,9 @@ table.mini td { padding: 4px 6px; border-bottom: 1px solid var(--line2); }
 .error-stack { margin-top: 8px; }
 .error-stack summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .error-stack pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.45; max-height: 320px; overflow: auto; margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--bg2); border: 1px solid var(--line2); }
+
+/* push notifications: the Hebrew and English texts side by side */
+.push-langs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.push-langs textarea { resize: vertical; min-height: 54px; }
+.push-auto { border-top: 1px solid var(--line, rgba(255,255,255,.1)); padding-top: 10px; margin-top: 10px; }
+@media (max-width: 640px) { .push-langs { grid-template-columns: 1fr; } }

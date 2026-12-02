@@ -45,7 +45,7 @@ export async function handler(event) {
       // the player id shown in the game is "HG-" + the first 10 hex digits of the account id
       const code = q.replace(/^hg-?/i, "").replace(/-/g, "").toLowerCase();
       const codePrefix = /^[0-9a-f]{6,32}$/.test(code) ? code + "%" : "";
-      const sort = ["recent", "new", "games", "points", "spent"].includes(event.queryStringParameters?.sort) ? event.queryStringParameters.sort : "recent";
+      const sort = ["recent", "new", "games", "points", "spent", "ads"].includes(event.queryStringParameters?.sort) ? event.queryStringParameters.sort : "recent";
       // last_seen_at / last_client come from migration 008; read through to_jsonb so the list works before it runs
       const rows = await sql`
         select u.id, u.email, u.display_name, to_jsonb(u) ->> 'nickname' as nickname, u.role, u.created_at, w.coins, w.apples,
@@ -54,7 +54,8 @@ export async function handler(event) {
           (to_jsonb(u) ->> 'last_seen_at')::timestamptz as last_seen_at, to_jsonb(u) ->> 'last_client' as last_client,
           coalesce(m.games, 0)::int as games, coalesce(m.wins, 0)::int as wins, m.last_match,
           (select string_agg(i.provider, ',') from user_identities i where i.user_id = u.id) as providers,
-          greatest((to_jsonb(u) ->> 'last_seen_at')::timestamptz, m.last_match) as last_active
+          greatest((to_jsonb(u) ->> 'last_seen_at')::timestamptz, m.last_match) as last_active,
+          coalesce(ad.watched, 0)::int as ads_watched
         from app_users u
         left join player_wallets w on w.user_id = u.id
         left join player_ranks pr on pr.user_id = u.id
@@ -69,6 +70,10 @@ export async function handler(event) {
           select count(*) as games, count(*) filter (where r.result = 'win') as wins, max(r.created_at) as last_match
           from match_results r where r.user_id = u.id
         ) m on true
+        left join lateral (
+          -- an ad counts as watched when Google confirmed it to the end (verified), paid or not
+          select count(*) filter (where a.verified_at is not null) as watched from ad_rewards a where a.user_id = u.id
+        ) ad on true
         where ${q} = '' or u.email ilike ${like} or u.display_name ilike ${like} or u.id::text = ${q}
           or (${codePrefix} <> '' and replace(u.id::text, '-', '') like ${codePrefix})
         order by
@@ -76,6 +81,7 @@ export async function handler(event) {
           case when ${sort} = 'games' then coalesce(m.games, 0) end desc,
           case when ${sort} = 'points' then coalesce(pr.points, -1) end desc,
           case when ${sort} = 'spent' then coalesce(b.apples, 0) end desc,
+          case when ${sort} = 'ads' then coalesce(ad.watched, 0) end desc,
           last_active desc nulls last, u.created_at desc
         limit 200
       `;
@@ -100,6 +106,15 @@ export async function handler(event) {
       `;
       const real = sales.filter(r => r.test === false);
       stats.payers = new Set(real.map(r => r.user_id)).size;
+      // rewarded ads watched to the end (Google's confirmation), the whole game
+      const [ads] = await sql`
+        select count(*)::int as total,
+          count(*) filter (where verified_at > now() - interval '1 day')::int as day,
+          count(*) filter (where verified_at > now() - interval '7 days')::int as week,
+          count(distinct user_id)::int as viewers
+        from ad_rewards where verified_at is not null
+      `;
+      stats.ads = ads;
       stats.revenue = money(real.reduce((sum, r) => sum + usdOf(r.product_id), 0));
       const cfg = await loadRanks(sql);
       const season = seasonAt(cfg);
@@ -205,7 +220,7 @@ async function playerDetail(sql, id) {
   let providers = [];
   try { providers = (await sql`select provider from user_identities where user_id = ${user.id}`).map(r => r.provider); }
   catch { /* sign-in methods table not migrated yet */ }
-  const [state, events, matchTotals, matches, purchases, packs, other] = await Promise.all([
+  const [state, events, matchTotals, matches, purchases, packs, other, adTotals, adRecent] = await Promise.all([
     loadState(sql, user.id),
     sql`select kind, detail, created_at from economy_events where user_id = ${user.id} order by created_at desc limit 30`,
     sql`select mode, result, count(*)::int as n from match_results where user_id = ${user.id} group by mode, result`,
@@ -223,6 +238,16 @@ async function playerDetail(sql, id) {
     sql`select kind, count(*)::int as n,
         coalesce(sum((detail ->> 'apples')::int) filter (where kind = 'deck_slot'), 0)::int as apples
       from economy_events where user_id = ${user.id} and kind in ('craft', 'deck_slot') group by 1`,
+    // rewarded ads ("double the reward"): started, watched to the end (Google confirmed), paid
+    sql`select count(*)::int as started,
+        count(*) filter (where verified_at is not null)::int as watched,
+        count(*) filter (where claimed_at is not null)::int as claimed,
+        count(*) filter (where verified_at > now() - interval '1 day')::int as day,
+        count(*) filter (where verified_at > now() - interval '7 days')::int as week,
+        coalesce(sum(coins) filter (where claimed_at is not null), 0)::int as coins,
+        max(verified_at) as last
+      from ad_rewards where user_id = ${user.id}`,
+    sql`select created_at, verified_at, claimed_at, coins from ad_rewards where user_id = ${user.id} order by created_at desc limit 20`,
   ]);
   const bought = purchases.map(p => ({ ...p, usd: usdOf(p.product_id) }));
   const paid = bought.filter(p => p.test === false);
@@ -247,5 +272,6 @@ async function playerDetail(sql, id) {
     rank.points = seasonResetPoints(ranks, rank.points, rank.season, season);
     rank.league = leagueOf(ranks, rank.points).league;
   }
-  return { player: { ...user, providers }, state, events, matchTotals, matches, rank, leagues, store, spending, season, maxCopies: ECONOMY.maxCopies };
+  const ads = { ...adTotals[0], recent: adRecent };
+  return { player: { ...user, providers }, state, events, matchTotals, matches, rank, leagues, store, spending, ads, season, maxCopies: ECONOMY.maxCopies };
 }

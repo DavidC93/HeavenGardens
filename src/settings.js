@@ -34,6 +34,37 @@ export async function renderSettings(root) {
   const referrals = h("section", { class: "panel" }, h("div", { class: "muted" }, t("loading")));
   root.append(referrals);
   renderReferrals(referrals);
+  const daily = h("section", { class: "panel" }, h("div", { class: "muted" }, t("loading")));
+  root.append(daily);
+  renderDaily(daily);
+}
+
+// The daily bonus: the gift of each day of the 7-day cycle (coins, golden apples, packs).
+async function renderDaily(box) {
+  const res = await api.get("daily?admin=1");
+  if (!res.ok) { clear(box).append(h("h2", {}, t("dailyTitle")), h("div", { class: "empty" }, res.data?.error || t("networkError"))); return; }
+  const PACKS = ["basic", "big", "premium"];
+  const num = (v, max) => h("input", { class: "input", type: "number", min: "0", max: max || undefined, step: "1", dir: "ltr", value: String(v || 0) });
+  const enabled = h("input", { type: "checkbox", checked: res.data.config.enabled });
+  const days = res.data.config.days.map(d => ({ coins: num(d.coins), apples: num(d.apples), ...Object.fromEntries(PACKS.map(k => [k, num(d.packs?.[k], "10")])) }));
+  const save = h("button", { type: "button", class: "btn primary", onclick: async () => {
+    const config = { enabled: enabled.checked, days: days.map(f => ({ coins: +f.coins.value || 0, apples: +f.apples.value || 0, packs: Object.fromEntries(PACKS.map(k => [k, +f[k].value || 0])) })) };
+    save.disabled = true;
+    const out = await api.post("daily", { action: "saveConfig", config });
+    save.disabled = false;
+    if (!out.ok) { toast(out.data.error || t("networkError"), "error"); return; }
+    toast(t("settingsSaved"));
+  } }, icon("save"), t("save"));
+  const st = res.data.stats || {};
+  clear(box).append(
+    h("h2", {}, t("dailyTitle")),
+    h("p", { class: "hint" }, t("dailyHint")),
+    h("label", { class: "check" }, enabled, t("dailyEnabled")),
+    h("div", { class: "table-wrap" }, h("table", { class: "data-table" },
+      h("thead", {}, h("tr", {}, h("th", {}, t("dailyDay")), h("th", {}, t("ranksCoins")), h("th", {}, t("ranksApples")), ...PACKS.map(k => h("th", {}, t("pack." + k))))),
+      h("tbody", {}, days.map((f, i) => h("tr", {}, h("td", {}, h("b", {}, String(i + 1))), h("td", {}, f.coins), h("td", {}, f.apples), ...PACKS.map(k => h("td", {}, f[k]))))))),
+    h("div", { class: "toolbar" }, save),
+    h("div", { class: "muted small" }, t("dailyStats", st.today || 0, st.active || 0, st.best_run || 0)));
 }
 
 // Bring a friend: the gifts and limits, and the latest friends who came with a code.
