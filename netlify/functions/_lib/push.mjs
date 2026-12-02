@@ -1,5 +1,5 @@
 import { httpError } from "./economy.mjs";
-import { pushProjectId, serviceAccountToken } from "./google.mjs";
+import { pushKeyVariable, pushProjectId, serviceAccountToken } from "./google.mjs";
 
 // Push notifications through Firebase Cloud Messaging (HTTP v1). The service account is the JSON in the Netlify
 // variable FCM_SERVICE_ACCOUNT (never in the code). Texts come in Hebrew and English; each phone gets the one in its
@@ -79,7 +79,7 @@ export const fill = (s, vars = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => 
 async function sendOne(message, fetchImpl = fetch) {
   const project = pushProjectId();
   if (!project) throw httpError(503, "push_not_configured");
-  const token = await serviceAccountToken(SCOPE, fetchImpl, "FCM_SERVICE_ACCOUNT", "push_not_configured");
+  const token = await serviceAccountToken(SCOPE, fetchImpl, pushKeyVariable(), "push_not_configured");
   const res = await fetchImpl(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },

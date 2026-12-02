@@ -83,11 +83,20 @@ export async function serviceAccountToken(scope, fetchImpl = fetch, envName = "G
   return body.access_token;
 }
 
-/** The Firebase project of the push service account (its "project_id"), or null when push is not set up. */
+/**
+ * The Firebase project push notifications go through, or null when push is not set up: FCM_PROJECT_ID (a short
+ * variable; the Play service account, given the "Firebase Cloud Messaging" role in that project, sends them), or the
+ * project of a separate FCM_SERVICE_ACCOUNT key. Netlify functions share a 4 KB limit for all their variables, which
+ * two whole service-account keys go over.
+ */
 export function pushProjectId() {
+  if (process.env.FCM_PROJECT_ID) return process.env.FCM_PROJECT_ID.trim();
   try { return JSON.parse(process.env.FCM_SERVICE_ACCOUNT || "null")?.project_id || null; }
   catch { return null; }
 }
+
+/** The variable holding the key that sends push notifications: a separate one if given, else the Play account. */
+export const pushKeyVariable = () => process.env.FCM_SERVICE_ACCOUNT ? "FCM_SERVICE_ACCOUNT" : "GOOGLE_PLAY_SERVICE_ACCOUNT";
 
 // ------------------------------------------------------------------ Play Store purchases
 
