@@ -36,12 +36,40 @@ export async function renderSettings(root) {
   renderReferrals(referrals);
   const daily = h("section", { class: "panel" }, h("div", { class: "muted" }, t("loading")));
   root.append(daily);
-  renderDaily(daily);
+  const shopAd = h("section", { class: "panel" }, h("div", { class: "muted" }, t("loading")));
+  root.append(shopAd);
+  renderDaily(daily, shopAd);
+}
+
+// The shop's daily ad: golden apples for one rewarded ad a day, at the top of the apples tab.
+function renderShopAd(box, data) {
+  if (!data) { clear(box).append(h("h2", {}, t("shopAdTitle")), h("div", { class: "empty" }, t("networkError"))); return; }
+  const enabled = h("input", { type: "checkbox", checked: data.config.enabled });
+  const apples = h("input", { class: "input", type: "number", min: "1", max: "1000", step: "1", dir: "ltr", value: String(data.config.apples) });
+  const save = h("button", { type: "button", class: "btn primary", onclick: async () => {
+    const n = Math.trunc(Number(apples.value));
+    if (!Number.isFinite(n) || n < 1) { toast(t("ref.badNumber"), "error"); return; }
+    save.disabled = true;
+    const out = await api.post("daily", { action: "saveShopAd", config: { enabled: enabled.checked, apples: n } });
+    save.disabled = false;
+    if (!out.ok) { toast(out.data.error || t("networkError"), "error"); return; }
+    apples.value = String(out.data.config.apples);
+    enabled.checked = out.data.config.enabled;
+    toast(t("settingsSaved"));
+  } }, icon("save"), t("save"));
+  clear(box).append(
+    h("h2", {}, t("shopAdTitle")),
+    h("p", { class: "hint" }, t("shopAdHint")),
+    h("label", { class: "check" }, enabled, t("shopAdEnabled")),
+    h("label", { class: "field" }, h("span", { class: "field-label" }, t("shopAdApples")), apples),
+    h("div", { class: "toolbar" }, save),
+    h("div", { class: "muted small" }, t("shopAdStats", data.stats?.today || 0)));
 }
 
 // The daily bonus: the gift of each day of the 7-day cycle (coins, golden apples, packs).
-async function renderDaily(box) {
+async function renderDaily(box, shopAdBox) {
   const res = await api.get("daily?admin=1");
+  renderShopAd(shopAdBox, res.ok ? res.data.shopAd : null);
   if (!res.ok) { clear(box).append(h("h2", {}, t("dailyTitle")), h("div", { class: "empty" }, res.data?.error || t("networkError"))); return; }
   const PACKS = ["basic", "big", "premium"];
   const num = (v, max) => h("input", { class: "input", type: "number", min: "0", max: max || undefined, step: "1", dir: "ltr", value: String(v || 0) });

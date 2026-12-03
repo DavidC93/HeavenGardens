@@ -8,6 +8,7 @@ import {
 import { verifyPlayPurchase } from "./_lib/google.mjs";
 import { requireSupportedClient } from "./_lib/appconfig.mjs";
 import { referralProgress } from "./_lib/referrals.mjs";
+import { claimShopAd, loadShopAd, shopAdStatus, startShopAd } from "./_lib/shopad.mjs";
 
 /**
  * Economy API.
@@ -17,6 +18,7 @@ import { referralProgress } from "./_lib/referrals.mjs";
  *                                  | reward {mode, result, turns, matchKey} | grant {coins, apples} (admin)
  *                                  | purchase {productId, purchaseToken}   (checked with Google, paid once)
  *                                  | adStart {matchKey} -> nonce | adClaim {nonce}   (double a match reward)
+ *                                  | shopAdStart -> nonce | shopAdClaim {nonce}   (golden apples for an ad, once a day)
  *                                  | tutorialPack                     (the tutorial's free basic pack, once per account)
  *                                  | buyDeckSlot                      (one more saved deck for golden apples)
  * Every response to a signed-in request carries the new state, so the app always shows the server's numbers.
@@ -33,7 +35,8 @@ export async function handler(event) {
     await ensureStarter(sql, user.id);
 
     if (event.httpMethod === "GET") {
-      return json(200, { config: publicConfig(), state: await loadState(sql, user.id) });
+      const [state, shopAd] = await Promise.all([loadState(sql, user.id), loadShopAd(sql).then(cfg => shopAdStatus(sql, cfg, user.id))]);
+      return json(200, { config: publicConfig(), state, shopAd });
     }
     if (event.httpMethod !== "POST") return methodNotAllowed(["GET", "POST"]);
     await rateLimit("economy", user.id, sql);
@@ -74,6 +77,12 @@ export async function handler(event) {
         break;
       case "adClaim":
         result = await claimAdDouble(sql, user.id, body.nonce);
+        break;
+      case "shopAdStart":
+        result = await startShopAd(sql, await loadShopAd(sql), user.id);
+        break;
+      case "shopAdClaim":
+        result = await claimShopAd(sql, await loadShopAd(sql), user.id, body.nonce);
         break;
       case "grant": {
         const me = await currentUser(event);

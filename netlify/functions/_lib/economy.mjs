@@ -533,7 +533,8 @@ export async function grantPurchase(sql, userId, { productId, purchaseToken, ord
 
 async function adsToday(sql, userId) {
   const [row] = await sql`
-    select count(*)::int as n from ad_rewards where user_id = ${userId} and claimed_at > now() - interval '24 hours'
+    select count(*)::int as n from ad_rewards
+    where user_id = ${userId} and claimed_at > now() - interval '24 hours' and match_key not like 'shop:%'
   `;
   return row.n;
 }
