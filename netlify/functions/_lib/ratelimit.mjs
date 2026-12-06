@@ -20,6 +20,8 @@ export const LIMITS = {
   support: { limit: 5, windowSeconds: 3600 },         // per IP: messages to support
   referral: { limit: 30, windowSeconds: 60 },
   daily: { limit: 30, windowSeconds: 60 },           // per user: the daily bonus        // per user: bring a friend (codes are guessed one per request)
+  coupon: { limit: 10, windowSeconds: 600 },         // per user: coupon codes (guessing them is slow)
+  rating: { limit: 20, windowSeconds: 600 },         // per user: the "do you like the game?" answers
   matchSync: { limit: 300, windowSeconds: 60 },      // per IP: a match on the server mailbox asks about once a second (two phones may share Wi-Fi)
 };
 

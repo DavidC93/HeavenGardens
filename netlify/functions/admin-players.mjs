@@ -273,5 +273,14 @@ async function playerDetail(sql, id) {
     rank.league = leagueOf(ranks, rank.points).league;
   }
   const ads = { ...adTotals[0], recent: adRecent };
-  return { player: { ...user, providers }, state, events, matchTotals, matches, rank, leagues, store, spending, ads, season, maxCopies: ECONOMY.maxCopies };
+  // "do you like the game?" and the coupons used (tables from migration 016)
+  let rating = null, coupons = [];
+  try {
+    [[rating], coupons] = await Promise.all([
+      sql`select asked_at, answered_at, liked, will_rate, feedback, app_version from rating_prompts where user_id = ${user.id}`,
+      sql`select c.code, c.rewards, r.redeemed_at from coupon_redemptions r join coupons c on c.id = r.coupon_id
+        where r.user_id = ${user.id} order by r.redeemed_at desc limit 50`
+    ]);
+  } catch { /* not migrated yet */ }
+  return { player: { ...user, providers }, state, events, matchTotals, matches, rank, leagues, store, spending, ads, rating: rating || null, coupons, season, maxCopies: ECONOMY.maxCopies };
 }

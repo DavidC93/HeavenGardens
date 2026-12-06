@@ -479,3 +479,8 @@ table.mini td { padding: 4px 6px; border-bottom: 1px solid var(--line2); }
 .push-langs textarea { resize: vertical; min-height: 54px; }
 .push-auto { border-top: 1px solid var(--line, rgba(255,255,255,.1)); padding-top: 10px; margin-top: 10px; }
 @media (max-width: 640px) { .push-langs { grid-template-columns: 1fr; } }
+
+/* coupons: the result box and the list of codes */
+.panel.inner { margin-top: 12px; background: rgba(255, 255, 255, 0.03); }
+.toolbar.wrap { flex-wrap: wrap; }
+textarea.codes { width: 100%; font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.04em; resize: vertical; }

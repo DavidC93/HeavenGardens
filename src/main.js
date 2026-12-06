@@ -11,6 +11,8 @@ import { renderAi, renderAiDeck } from "./ai.js";
 import { renderRanks } from "./ranks.js";
 import { renderSupport } from "./support.js";
 import { renderErrors } from "./errors.js";
+import { renderCoupons } from "./coupons.js";
+import { renderRatings } from "./ratings.js";
 
 // Heaven Gardens back office: cards (create / edit), players (currency, cards and shards), the computer's decks and levels, and app versions. Admins only.
 const app = document.getElementById("app");
@@ -62,7 +64,9 @@ function renderShell() {
     h("a", { href: "#/players", "data-tab": "players" }, icon("users"), t("players")),
     h("a", { href: "#/ai", "data-tab": "ai" }, icon("sword"), t("ai")),
     h("a", { href: "#/ranks", "data-tab": "ranks" }, icon("shield"), t("ranks")),
+    h("a", { href: "#/coupons", "data-tab": "coupons" }, icon("ticket"), t("couponsTab")),
     h("a", { href: "#/support", "data-tab": "support" }, icon("mail"), t("supportTab")),
+    h("a", { href: "#/ratings", "data-tab": "ratings" }, icon("star"), t("ratingsTab")),
     h("a", { href: "#/push", "data-tab": "push" }, icon("bell"), t("pushTab")),
     h("a", { href: "#/errors", "data-tab": "errors" }, icon("bug"), t("errorsTab")),
     h("a", { href: "#/settings", "data-tab": "settings" }, icon("refresh"), t("settings")));
@@ -92,6 +96,8 @@ function route() {
   window.scrollTo(0, 0);
   if (section === "settings") renderSettings(view);
   else if (section === "support") renderSupport(view);
+  else if (section === "coupons") renderCoupons(view);
+  else if (section === "ratings") renderRatings(view);
   else if (section === "push") renderPush(view);
   else if (section === "errors") renderErrors(view);
   else if (section === "ranks") renderRanks(view);

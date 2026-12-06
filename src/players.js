@@ -4,6 +4,8 @@ import { h, clear, icon, toast, fmt } from "./dom.js";
 import { t } from "./i18n.js";
 import { rules, rarityName, RARITY_COLORS } from "./rules.js";
 import { allCards, artUrl, kindOf } from "./cards.js";
+import { giftText } from "./coupons.js";
+import { yesNo } from "./ratings.js";
 
 let lastQuery = "";
 
@@ -164,6 +166,7 @@ export async function renderPlayer(root, id) {
         ...rules.rarities.map(r => bigStat(`${t("shards")} · ${rarityName(r.id)}`, fmt(state.shards[r.id]), RARITY_COLORS[r.id]))),
       purchasesPanel(data.store, data.spending),
       adsPanel(data.ads),
+      feedbackPanel(data.rating, data.coupons),
       activityPanel(matchTotals, matches),
       rankPanel(player.id, data.rank, player.nickname, data.leagues, () => renderPlayer(root, id)),
       grantPanel(player.id, show),
@@ -198,6 +201,26 @@ function adsPanel(ads) {
       h("div", { class: "table-wrap" }, h("table", { class: "data-table" },
         h("thead", {}, h("tr", {}, h("th", {}, t("adColWhen")), h("th", {}, t("adColState")), h("th", {}, t("adColCoins")))),
         h("tbody", {}, ads.recent.map(a => h("tr", {}, h("td", {}, when(a.created_at)), h("td", {}, state(a)), h("td", {}, a.claimed_at ? fmt(a.coins) : "—")))))));
+}
+
+// ------------------------------------------------------------------ "do you like the game?" and coupons
+
+function feedbackPanel(rating, coupons) {
+  const when = d => d ? new Date(d).toLocaleString("he-IL", { dateStyle: "short", timeStyle: "short" }) : "—";
+  return h("section", { class: "panel" },
+    h("h3", { class: "section" }, t("rating.playerTitle")),
+    !rating ? h("div", { class: "muted" }, t("rating.notAsked")) :
+      h("div", { class: "mini-stats" },
+        miniStat(when(rating.asked_at), t("rating.askedAt")),
+        miniStat(yesNo(rating.liked, t("rating.yesLiked"), t("rating.noLiked")), t("rating.colLiked")),
+        miniStat(yesNo(rating.will_rate, t("rating.yesRate"), t("rating.noRate")), t("rating.colRate")),
+        rating.feedback ? miniStat(t("rating.openedForm"), t("rating.colFeedback")) : null),
+    h("h3", { class: "section" }, t("rating.couponsUsed")),
+    !coupons?.length ? h("div", { class: "muted" }, t("rating.noCoupons")) :
+      h("div", { class: "history" }, coupons.map(c => h("div", { class: "history-row" },
+        h("span", { class: "badge", dir: "ltr" }, c.code),
+        h("span", { class: "grow small" }, giftText(c.rewards)),
+        h("span", { class: "muted small" }, when(c.redeemed_at))))));
 }
 
 // ------------------------------------------------------------------ purchases and spending
@@ -400,6 +423,9 @@ function summarize(e) {
   if (d.pack) bits.push(`pack ${d.pack}`);
   if (d.cardId) bits.push(d.cardId);
   if (d.cards && typeof d.cards === "object" && !Array.isArray(d.cards)) bits.push(...Object.entries(d.cards).map(([k, v]) => `${k}×${v}`));
+  if (Array.isArray(d.cards)) bits.push(...d.cards.map(c => c.shards > 0 ? `${c.cardId} → ${c.shards} shards` : c.cardId));
+  if (Array.isArray(d.packs) && d.packs.length) bits.push(...d.packs.map(p => `pack ${p.pack || p}`));
+  if (typeof d.key === "string" && d.key.startsWith("coupon:")) bits.push(d.key);
   if (d.shards && typeof d.shards === "object") bits.push(...Object.entries(d.shards).map(([k, v]) => `${k} shards ${v}`));
   if (d.note) bits.push(`“${d.note}”`);
   return bits.join(", ");

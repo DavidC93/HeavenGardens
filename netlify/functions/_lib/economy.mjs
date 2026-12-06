@@ -289,23 +289,39 @@ export async function claimTutorialPack(sql, userId) {
 
 /**
  * Pays a reward once per (user, key): coins, golden apples and opened packs, in one atomic statement.
- * bundle = { coins, apples, packs: { basic, big, premium } }. Returns { coins, apples, packs: [{ pack, cards }] },
- * or null when this key was already paid.
+ * bundle = { coins, apples, packs: { basic, big, premium }, cards?: { card_id: n } }. Returns
+ * { coins, apples, packs: [{ pack, cards }], cards?: [{ cardId, rarity, shards, isNew }] }, or null when this key was already paid.
  */
 export async function grantBundle(sql, userId, rewardKey, bundle, kind = "rank") {
   const coins = Math.max(0, Math.trunc(Number(bundle?.coins) || 0));
   const apples = Math.max(0, Math.trunc(Number(bundle?.apples) || 0));
   const packIds = [];
   for (const p of ECONOMY.packs) for (let i = 0; i < Math.min(10, Math.max(0, Math.trunc(Number(bundle?.packs?.[p.id]) || 0))); i++) packIds.push(p.id);
+  // single cards (coupons): { card_id: n }; copies past the maximum turn into shards, like a pack's
+  const cardGifts = Object.entries(bundle?.cards && typeof bundle.cards === "object" ? bundle.cards : {})
+    .map(([id, n]) => [String(id), Math.min(20, Math.max(0, Math.trunc(Number(n) || 0)))])
+    .filter(([, n]) => n > 0);
   const opened = [];
+  const given = [];
   let all = [], maxById = null;
-  if (packIds.length > 0) {
+  if (packIds.length > 0 || cardGifts.length > 0) {
     const [catalog, state] = await Promise.all([loadCatalog(sql), loadState(sql, userId)]);
     const owned = Object.fromEntries(Object.entries(state.cards).map(([id, c]) => [id, { ...c }]));
+    const add = id => { owned[id] = { count: (owned[id]?.count || 0) + 1, locked: owned[id]?.locked || 0 }; };
+    for (const [id, n] of cardGifts) {
+      const card = catalog.find(c => c.id === id);
+      if (!card) continue;
+      for (let i = 0; i < n; i++) {
+        const have = owned[id]?.count || 0;
+        if (have >= maxCopiesOf(card)) given.push({ cardId: id, rarity: card.rarity, shards: ECONOMY.shardsPerCard });
+        else { add(id); given.push({ cardId: id, rarity: card.rarity, shards: 0, isNew: have === 0 }); }
+      }
+    }
+    all = all.concat(given);
     for (const id of packIds) {
       const results = drawPack(ECONOMY.packs.find(p => p.id === id), catalog, owned);
       // later packs see the earlier ones' cards (so a 5th copy turns into shards)
-      for (const r of results) if (!(r.shards > 0)) owned[r.cardId] = { count: (owned[r.cardId]?.count || 0) + 1, locked: owned[r.cardId]?.locked || 0 };
+      for (const r of results) if (!(r.shards > 0)) add(r.cardId);
       opened.push({ pack: id, cards: results });
       all = all.concat(results);
     }
@@ -314,10 +330,13 @@ export async function grantBundle(sql, userId, rewardKey, bundle, kind = "rank")
   const { cards, shards } = summarize(all);
   const cardRows = cards.map(c => ({ ...c, max: maxById?.[c.card_id] ?? ECONOMY.maxCopies }));
   const detail = { coins, apples, packs: opened };
+  if (cardGifts.length > 0) detail.cards = given;
+  const keyDetail = { coins, apples, packs: packIds };
+  if (cardGifts.length > 0) keyDetail.cards = Object.fromEntries(cardGifts);
   const done = await sql`
     with k as (
       insert into rank_rewards (user_id, reward_key, detail)
-      values (${userId}, ${rewardKey}, ${JSON.stringify({ coins, apples, packs: packIds })}::jsonb)
+      values (${userId}, ${rewardKey}, ${JSON.stringify(keyDetail)}::jsonb)
       on conflict (user_id, reward_key) do nothing
       returning 1
     ),
