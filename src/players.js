@@ -3,7 +3,7 @@ import { api } from "./api.js";
 import { h, clear, icon, toast, fmt } from "./dom.js";
 import { t } from "./i18n.js";
 import { rules, rarityName, RARITY_COLORS } from "./rules.js";
-import { allCards, artUrl, kindOf } from "./cards.js";
+import { allCards, liveCards, artUrl, kindOf } from "./cards.js";
 import { giftText } from "./coupons.js";
 import { yesNo } from "./ratings.js";
 
@@ -286,7 +286,7 @@ function grantPanel(userId, onResult) {
   const inputs = {};
   const numInput = key => (inputs[key] = h("input", { class: "input num", type: "number", inputmode: "numeric", value: "", placeholder: "0" }));
   const cardRows = h("div", { class: "grant-cards" });
-  const cards = allCards().slice().sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+  const cards = liveCards().slice().sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 
   function addCardRow() {
     const select = h("select", { class: "input grow" }, h("option", { value: "" }, t("pickCard")),

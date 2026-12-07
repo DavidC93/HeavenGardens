@@ -9,12 +9,12 @@ import {
 // ------------------------------------------------------------------ data
 
 let cards = [];
-const filters = { q: "", kind: "all", rarity: "", war: "" };
+const filters = { q: "", kind: "all", rarity: "", war: "", status: "all", series: "" };
 
 export const kindOf = c => (c.god === true ? "god" : c.type === "spell" || c.kind === "spell" ? "spell" : "monster");
 
 export async function loadCards() {
-  const res = await api.get("cards");
+  const res = await api.get("cards?admin=1");
   if (!res.ok) throw new Error(res.data.error || "network");
   cards = [...(res.data.monsterCards || []), ...(res.data.spellCards || [])];
   return cards;
@@ -22,6 +22,21 @@ export async function loadCards() {
 
 export const findCard = id => cards.find(c => c.id === id);
 export const allCards = () => cards;
+// live cards only: what players can own, get in packs and coupons, and what the computer may play
+export const liveCards = () => cards.filter(c => !c.draft);
+const seriesOf = c => String(c?.series || "").trim();
+const allSeries = () => [...new Set(cards.map(seriesOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
+const setAll = data => { cards = [...(data.monsterCards || []), ...(data.spellCards || [])]; };
+
+// Makes drafts live after a confirmation. Final: a live card is never switched off again.
+async function activate(ids, question) {
+  if (!ids.length || !confirm(question)) return false;
+  const res = await api.post("cards", { action: "activate", ids });
+  if (!res.ok) { toast(res.data?.error || t("networkError"), "error"); return false; }
+  if (res.data.all) setAll(res.data.all);
+  toast(t("draft.activated", res.data.activated.length));
+  return true;
+}
 
 /** Art for a card: Netlify's image CDN makes small thumbnails on the live site; locally the file itself. */
 export function artUrl(card, width = 0) {
@@ -55,22 +70,51 @@ export function renderCardList(root) {
   const warSel = h("select", { class: "input", onchange: e => { filters.war = e.target.value; fill(); } },
     h("option", { value: "" }, t("allWars")),
     rules.wars.map(w => h("option", { value: w.id, selected: filters.war === w.id }, warName(w.id))));
+  const statusChips = h("div", { class: "segmented" });
+  const drafts = cards.filter(c => c.draft).length;
+  for (const [value, label] of [["all", t("all")], ["live", t("draft.live")], ["draft", t("draft.drafts", drafts)]]) {
+    statusChips.append(h("button", {
+      type: "button", class: filters.status === value ? "active" : "",
+      onclick: () => { filters.status = value; renderCardList(root); },
+    }, label));
+  }
+  const seriesList = allSeries();
+  if (filters.series && filters.series !== "__none" && !seriesList.includes(filters.series)) filters.series = "";
+  const seriesSel = h("select", { class: "input", onchange: e => { filters.series = e.target.value; renderCardList(root); } },
+    h("option", { value: "" }, t("draft.allSeries")),
+    seriesList.map(name => {
+      const n = cards.filter(c => seriesOf(c) === name && c.draft).length;
+      return h("option", { value: name, selected: filters.series === name }, n ? t("draft.seriesWithDrafts", name, n) : name);
+    }),
+    h("option", { value: "__none", selected: filters.series === "__none" }, t("draft.noSeries")));
+  // a chosen series with drafts: one button makes all of them live
+  const seriesDrafts = filters.series && filters.series !== "__none" ? cards.filter(c => seriesOf(c) === filters.series && c.draft) : [];
+  const seriesBar = seriesDrafts.length ? h("div", { class: "draft-bar" },
+    h("span", { class: "grow" }, t("draft.seriesBar", filters.series, seriesDrafts.length)),
+    h("button", { type: "button", class: "btn primary", onclick: async () => {
+      if (await activate(seriesDrafts.map(c => c.id), t("draft.confirmSeries", filters.series, seriesDrafts.length))) renderCardList(root);
+    } }, t("draft.activateSeries"))) : null;
 
   root.append(
     h("div", { class: "toolbar" },
       h("div", { class: "search-box grow" }, icon("search"), search),
       h("a", { class: "btn primary", href: "#/cards/new" }, icon("plus"), t("newCard"))),
     h("div", { class: "toolbar wrap" }, kindChips, rarity, warSel),
-    summary, grid);
+    h("div", { class: "toolbar wrap" }, statusChips, seriesSel),
+    seriesBar, summary, grid);
 
   function matches(c) {
     const kind = kindOf(c);
     if (filters.kind !== "all" && kind !== filters.kind) return false;
     if (filters.rarity && (c.rarity || "bronze") !== filters.rarity) return false;
     if (filters.war && c.war !== filters.war) return false;
+    if (filters.status === "live" && c.draft) return false;
+    if (filters.status === "draft" && !c.draft) return false;
+    if (filters.series === "__none" && seriesOf(c)) return false;
+    if (filters.series && filters.series !== "__none" && seriesOf(c) !== filters.series) return false;
     const q = filters.q.trim().toLowerCase();
     if (!q) return true;
-    const text = [c.id, c.name, c.nameEn, c.race, c.war, c.desc, ...(c.abilities || []).map(a => abilityName(a))].join(" ").toLowerCase();
+    const text = [c.id, c.name, c.nameEn, c.race, c.war, c.desc, seriesOf(c), ...(c.abilities || []).map(a => abilityName(a))].join(" ").toLowerCase();
     return text.includes(q);
   }
 
@@ -87,11 +131,13 @@ export function renderCardList(root) {
 function cardTile(c) {
   const kind = kindOf(c);
   const rarity = c.rarity || "bronze";
-  return h("a", { class: `tile rarity-${rarity}`, href: `#/cards/${encodeURIComponent(c.id)}`, style: { "--rarity": RARITY_COLORS[rarity] } },
+  return h("a", { class: `tile rarity-${rarity}` + (c.draft ? " is-draft" : ""), href: `#/cards/${encodeURIComponent(c.id)}`, style: { "--rarity": RARITY_COLORS[rarity] } },
     h("div", { class: "tile-art", style: { backgroundImage: `url("${artUrl(c, 300)}")` } },
-      h("span", { class: "cost-bubble" + (kind === "spell" ? " spell" : "") }, c.cost ?? 0)),
+      h("span", { class: "cost-bubble" + (kind === "spell" ? " spell" : "") }, c.cost ?? 0),
+      c.draft ? h("span", { class: "draft-badge" }, t("draft.badge")) : null),
     h("div", { class: "tile-body" },
       h("div", { class: "tile-name" }, c.name || c.id),
+      seriesOf(c) ? h("div", { class: "tile-meta" }, t("draft.seriesLabel"), ": ", seriesOf(c)) : null,
       h("div", { class: "tile-meta" }, c.id, " · ", kind === "spell" ? effectName(c.effect) : warName(c.war)),
       kind !== "spell"
         ? h("div", { class: "tile-stats" },
@@ -212,8 +258,21 @@ export function renderCardEditor(root, id, onDone) {
       onclick: () => onPick(value),
     }, label)));
 
+  // draft or live, and the button that makes a saved draft live
+  function statusBox() {
+    if (isNew) return h("div", { class: "status-box draft" }, h("b", {}, t("draft.badge")), h("span", {}, t("draft.newHint")));
+    if (!original.draft) return h("div", { class: "status-box live" }, h("b", {}, t("draft.liveBadge")), h("span", {}, t("draft.liveHint")));
+    return h("div", { class: "status-box draft" },
+      h("b", {}, t("draft.badge")), h("span", { class: "grow" }, t("draft.draftHint")),
+      h("button", { type: "button", class: "btn primary small", onclick: async () => {
+        if (dirty) { toast(t("draft.saveFirst"), "error"); return; }
+        if (await activate([d.id], t("draft.confirmOne", d.name || d.id))) renderCardEditor(root, d.id, onDone);
+      } }, t("draft.activateOne")));
+  }
+
   function buildForm() {
     clear(form);
+    form.append(statusBox());
     form.append(field(t("type"), segmented([["monster", t("monster")], ["spell", t("spell")], ["god", t("god")]], kind, v => {
       const wasGod = kind === "god";
       kind = v;
@@ -247,7 +306,11 @@ export function renderCardEditor(root, id, onDone) {
         field(t("nameHe"), text("name")),
         field(t("nameEn"), text("nameEn", { dir: "ltr" }))),
       field(t("rarity"), segmented(rules.rarities.map(r => [r.id, rarityName(r.id)]), d.rarity || "bronze",
-        v => { d.rarity = v; buildForm(); changed(); }, RARITY_COLORS)));
+        v => { d.rarity = v; buildForm(); changed(); }, RARITY_COLORS)),
+      field(t("draft.seriesLabel"), h("div", { class: "col" },
+        h("input", { class: "input", value: d.series || "", maxlength: "40", list: "hg-series", placeholder: t("draft.seriesPlaceholder"),
+          oninput: e => { d.series = e.target.value; changed(); } }),
+        h("datalist", { id: "hg-series" }, allSeries().map(name => h("option", { value: name })))), t("draft.seriesHint")));
 
     if (kind !== "spell") {
       form.append(h("h3", { class: "section" }, t("stats")),
@@ -376,6 +439,9 @@ export function renderCardEditor(root, id, onDone) {
     if (!card.nameEn) delete card.nameEn;
     if (!(card.descEn || "").trim()) delete card.descEn;
     card.imageUrl = (card.imageUrl || "").trim() || `assets/cards/${card.id}.png`;
+    card.series = (card.series || "").trim();
+    if (!card.series) delete card.series;
+    delete card.draft;
     card.version = original?.version;
     delete card.updatedAt;
     saveBtn.disabled = true;
@@ -383,7 +449,7 @@ export function renderCardEditor(root, id, onDone) {
     const res = await api.post("cards", { card });
     saveBtn.disabled = false;
     saveBtn.lastChild.textContent = t("save");
-    if (res.data?.cards) cards = [...(res.data.cards.monsterCards || []), ...(res.data.cards.spellCards || [])];
+    if (res.data?.all) setAll(res.data.all);
     if (res.status === 409) { toast(t("cardChanged"), "error"); dirty = false; renderCardEditor(root, card.id, onDone); return; }
     if (!res.ok) { toast(res.status === 0 ? t("networkError") : `${t("saveFailed")} (${res.data.error || res.status})`, "error"); return; }
     dirty = false;

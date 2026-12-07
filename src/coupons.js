@@ -1,7 +1,7 @@
 import { api } from "./api.js";
 import { h, clear, icon, toast, fmt } from "./dom.js";
 import { t } from "./i18n.js";
-import { allCards } from "./cards.js";
+import { allCards, liveCards } from "./cards.js";
 
 // Coupons: make a code (chosen or random, or a batch of random one-use codes) that gives coins, golden apples,
 // packs and single cards; the list shows how many used each one, who, and lets an admin turn one off.
@@ -39,7 +39,7 @@ function createPanel(refresh) {
   const coins = num(), apples = num();
   const packs = Object.fromEntries(PACKS.map(p => [p, num("0", "10")]));
   const cardRows = h("div", { class: "grant-cards" });
-  const cards = allCards().slice().sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+  const cards = liveCards().slice().sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
   const maxUses = num("1");
   maxUses.placeholder = t("coupon.unlimited");
   const expires = h("input", { class: "input", type: "datetime-local", dir: "ltr" });

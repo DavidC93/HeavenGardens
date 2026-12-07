@@ -2,7 +2,7 @@ import { api } from "./api.js";
 import { h, clear, icon, toast } from "./dom.js";
 import { t } from "./i18n.js";
 import { rules, rarityName, RARITY_COLORS } from "./rules.js";
-import { allCards, artUrl, findCard, kindOf, showCardInfo } from "./cards.js";
+import { liveCards, artUrl, findCard, kindOf, showCardInfo } from "./cards.js";
 
 // The computer opponent: its decks (fixed cards, random rules, or both) and the 10 difficulty levels.
 const DECK_MIN = 30, DECK_MAX = 40, MAX_COPIES = 4, MIN_GODS = 1, MAX_GODS = 3;
@@ -230,7 +230,7 @@ export async function renderAiDeck(root, id) {
   function fillPool() {
     clear(pool);
     const q = filter.q.trim().toLowerCase();
-    const list = allCards().filter(c => kindOf(c) === filter.kind && (!q || [c.id, c.name, c.nameEn].join(" ").toLowerCase().includes(q)))
+    const list = liveCards().filter(c => kindOf(c) === filter.kind && (!q || [c.id, c.name, c.nameEn].join(" ").toLowerCase().includes(q)))
       .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
     for (const c of list) {
       const have = draft.fixed[c.id] || 0, max = kindOf(c) === "god" ? 1 : MAX_COPIES;
