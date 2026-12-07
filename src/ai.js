@@ -2,7 +2,7 @@ import { api } from "./api.js";
 import { h, clear, icon, toast } from "./dom.js";
 import { t } from "./i18n.js";
 import { rules, rarityName, RARITY_COLORS } from "./rules.js";
-import { allCards, artUrl, findCard, kindOf } from "./cards.js";
+import { allCards, artUrl, findCard, kindOf, showCardInfo } from "./cards.js";
 
 // The computer opponent: its decks (fixed cards, random rules, or both) and the 10 difficulty levels.
 const DECK_MIN = 30, DECK_MAX = 40, MAX_COPIES = 4, MIN_GODS = 1, MAX_GODS = 3;
@@ -186,20 +186,45 @@ export async function renderAiDeck(root, id) {
     const entries = Object.entries(draft.fixed).map(([cid, n]) => [findCard(cid), n]).filter(([c]) => c)
       .sort(([a], [b]) => (kindOf(a) + a.id).localeCompare(kindOf(b) + b.id, "en", { numeric: true }));
     if (entries.length === 0) chosen.append(h("div", { class: "muted small" }, t("aiNoFixed")));
-    for (const [card, n] of entries) chosen.append(h("div", { class: "ai-chosen-row", style: { "--rarity": RARITY_COLORS[card.rarity || "bronze"] } },
+    for (const [card, n] of entries) chosen.append(h("div", { class: "ai-chosen-row", "data-id": card.id, style: { "--rarity": RARITY_COLORS[card.rarity || "bronze"] } },
       h("span", { class: "ai-thumb", style: { backgroundImage: `url("${artUrl(card, 80)}")` } }),
       h("span", { class: "grow" }, card.name || card.id, h("span", { class: "muted small" }, " · ", rarityName(card.rarity || "bronze"))),
-      h("button", { type: "button", class: "btn small sq", onclick: () => change(card, -1) }, "−"),
+      h("button", { type: "button", class: "btn small sq", onclick: e => change(card, -1, e.currentTarget) }, "−"),
       h("b", { class: "ai-count" }, n),
-      h("button", { type: "button", class: "btn small sq", onclick: () => change(card, +1) }, "+")));
+      h("button", { type: "button", class: "btn small sq", onclick: e => change(card, +1, e.currentTarget) }, "+")));
     fillPool();
   }
 
-  function change(card, delta) {
+  // The lists are rebuilt on every change; the tapped card (or its row) stays where it was on the screen.
+  function change(card, delta, from) {
     const max = kindOf(card) === "god" ? 1 : MAX_COPIES;
     const n = Math.max(0, Math.min(max, (draft.fixed[card.id] || 0) + delta));
     if (n === 0) delete draft.fixed[card.id]; else draft.fixed[card.id] = n;
+    const holder = from?.closest("[data-id]");
+    const inPool = holder && pool.contains(holder);
+    const before = holder ? holder.getBoundingClientRect().top : 0, y = window.scrollY;
     refresh();
+    const again = holder && (inPool ? pool : chosen).querySelector(`[data-id="${CSS.escape(card.id)}"]`);
+    if (again) window.scrollTo(0, window.scrollY + again.getBoundingClientRect().top - before);
+    else window.scrollTo(0, y);
+  }
+
+  // A long press on a card in the pool shows its details instead of adding it.
+  function longPress(button, card) {
+    let timer = 0, fired = false, sx = 0, sy = 0;
+    const cancel = () => { clearTimeout(timer); timer = 0; };
+    button.addEventListener("pointerdown", e => {
+      fired = false; sx = e.clientX; sy = e.clientY;
+      cancel();
+      timer = setTimeout(() => { timer = 0; fired = true; showCardInfo(card); }, 450);
+    });
+    button.addEventListener("pointermove", e => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+    for (const ev of ["pointerup", "pointercancel", "pointerleave"]) button.addEventListener(ev, cancel);
+    button.addEventListener("contextmenu", e => e.preventDefault());
+    button.addEventListener("click", e => {
+      if (fired) { fired = false; e.preventDefault(); return; }
+      change(card, +1, button);
+    });
   }
 
   function fillPool() {
@@ -209,9 +234,12 @@ export async function renderAiDeck(root, id) {
       .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
     for (const c of list) {
       const have = draft.fixed[c.id] || 0, max = kindOf(c) === "god" ? 1 : MAX_COPIES;
-      pool.append(h("button", { type: "button", class: "ai-pool-card" + (have ? " picked" : ""), disabled: have >= max, title: c.name, style: { "--rarity": RARITY_COLORS[c.rarity || "bronze"] }, onclick: () => change(c, +1) },
+      // a full card is not disabled, so a long press can still show it; a plain tap then does nothing
+      const button = h("button", { type: "button", class: "ai-pool-card" + (have ? " picked" : "") + (have >= max ? " full" : ""), "data-id": c.id, title: c.name, style: { "--rarity": RARITY_COLORS[c.rarity || "bronze"] } },
         h("span", { class: "ai-pool-art", style: { backgroundImage: `url("${artUrl(c, 160)}")` } }, have ? h("span", { class: "ai-pool-count" }, have) : null),
-        h("span", { class: "ai-pool-name" }, c.name || c.id)));
+        h("span", { class: "ai-pool-name" }, c.name || c.id));
+      longPress(button, c);
+      pool.append(button);
     }
   }
 

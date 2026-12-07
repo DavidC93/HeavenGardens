@@ -126,6 +126,48 @@ function blankCard(kind = "monster") {
   };
 }
 
+export function cardPreview(d, kind = kindOf(d)) {
+  const rarity = d.rarity || "bronze";
+  return h("div", { class: `card-preview kind-${kind}`, style: { "--rarity": RARITY_COLORS[rarity] } },
+    h("div", { class: "cp-art", style: { backgroundImage: `url("${artUrl(d)}")` } },
+      h("span", { class: "cost-bubble" + (kind === "spell" ? " spell" : "") }, d.cost ?? 0),
+      h("span", { class: "cp-name" }, d.name || "…")),
+    h("div", { class: "cp-band" }, kind === "spell" ? t("spell") : `${d.race || ""} · ${warName(d.war)}`),
+    h("div", { class: "cp-body" },
+      kind === "spell"
+        ? h("div", { class: "cp-desc" }, d.desc || `${effectName(d.effect)} · ${targetName(d.target)} · ${d.amount ?? 0}`)
+        : [
+            h("div", { class: "cp-abilities" }, (d.abilities || []).map(a => h("span", { class: "ability-chip", style: { "--ab": abilityColor(a) } }, abilityName(a)))),
+            h("div", { class: "tile-stats" }, stat("sword", d.attack), stat("shield", d.defense), stat("heart", d.hp), stat("wing", d.speed)),
+          ]),
+    h("div", { class: "cp-rarity" }, rarityName(rarity)));
+}
+
+// A card's full details in a window: the card itself, then each ability with what it does.
+export function showCardInfo(card) {
+  const kind = kindOf(card);
+  const dialog = h("dialog", { class: "picker card-info" });
+  const body = h("div", { class: "card-info-body" },
+    cardPreview(card, kind),
+    h("div", { class: "muted small card-info-meta", dir: "auto" }, card.id, card.nameEn ? " · " + card.nameEn : ""));
+  if (kind === "spell") {
+    if (card.desc) body.append(h("p", { class: "cp-desc" }, card.desc));
+  } else if ((card.abilities || []).length) {
+    body.append(h("div", { class: "abilities" }, card.abilities.map(a =>
+      h("div", { class: "ability-row", style: { "--ab": abilityColor(a) } },
+        h("span", { class: "ability-dot big" }),
+        h("span", { class: "grow" }, h("span", { class: "ability-name" }, abilityName(a)), h("span", { class: "ability-desc" }, abilityDesc(a)))))));
+  }
+  dialog.append(
+    h("div", { class: "picker-head" }, h("h3", {}, card.name || card.id),
+      h("button", { type: "button", class: "btn ghost sq", onclick: () => dialog.close(), "aria-label": "close" }, icon("close"))),
+    body);
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 export function renderCardEditor(root, id, onDone) {
   const isNew = id === "new";
   const original = isNew ? null : findCard(id);
@@ -319,22 +361,7 @@ export function renderCardEditor(root, id, onDone) {
     side.append(h("h3", { class: "section" }, t("preview")), preview());
   }
 
-  function preview() {
-    const rarity = d.rarity || "bronze";
-    return h("div", { class: `card-preview kind-${kind}`, style: { "--rarity": RARITY_COLORS[rarity] } },
-      h("div", { class: "cp-art", style: { backgroundImage: `url("${artUrl(d)}")` } },
-        h("span", { class: "cost-bubble" + (kind === "spell" ? " spell" : "") }, d.cost ?? 0),
-        h("span", { class: "cp-name" }, d.name || "…")),
-      h("div", { class: "cp-band" }, kind === "spell" ? t("spell") : `${d.race || ""} · ${warName(d.war)}`),
-      h("div", { class: "cp-body" },
-        kind === "spell"
-          ? h("div", { class: "cp-desc" }, d.desc || `${effectName(d.effect)} · ${targetName(d.target)} · ${d.amount ?? 0}`)
-          : [
-              h("div", { class: "cp-abilities" }, d.abilities.map(a => h("span", { class: "ability-chip", style: { "--ab": abilityColor(a) } }, abilityName(a)))),
-              h("div", { class: "tile-stats" }, stat("sword", d.attack), stat("shield", d.defense), stat("heart", d.hp), stat("wing", d.speed)),
-            ]),
-      h("div", { class: "cp-rarity" }, rarityName(rarity)));
-  }
+  function preview() { return cardPreview(d, kind); }
 
   // ---- save
   async function save() {
