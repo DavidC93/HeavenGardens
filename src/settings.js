@@ -2,10 +2,10 @@ import { api } from "./api.js";
 import { h, clear, icon, toast } from "./dom.js";
 import { t } from "./i18n.js";
 
-// The settings tab: a menu of categories, each opening its own page (#/settings/<key>). Cards, the computer
-// and leagues keep their own addresses (#/cards, #/ai, #/ranks) and are reached from here too.
+// The settings tab: a menu of categories, each opening its own page (#/settings/<key>). Coupons, the computer
+// and leagues keep their own addresses (#/coupons, #/ai, #/ranks) and are reached from here too.
 const CATEGORIES = [
-  { key: "cards", href: "#/cards", icon: "cards" },
+  { key: "coupons", href: "#/coupons", icon: "ticket" },
   { key: "ai", href: "#/ai", icon: "sword" },
   { key: "ranks", href: "#/ranks", icon: "shield" },
   { key: "versions", icon: "refresh" },

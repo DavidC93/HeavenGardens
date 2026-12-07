@@ -94,8 +94,8 @@ const he = {
   shopAdStats: today => `היום צפו וקיבלו ${today} שחקנים`,
   set: {
     back: "חזרה להגדרות",
-    cards: "קלפים",
-    cardsHint: "יצירה ועריכה של קלפים",
+    coupons: "קופונים",
+    couponsHint: "יצירת קופונים ומי השתמש בהם",
     ai: "מחשב",
     aiHint: "חפיסות המחשב ורמות הקושי",
     ranks: "ליגות",

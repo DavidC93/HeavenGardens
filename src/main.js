@@ -61,7 +61,7 @@ function renderShell() {
   view = h("main", { class: "view" });
   const nav = h("nav", { class: "tabs" },
     h("a", { href: "#/players", "data-tab": "players" }, icon("users"), t("players")),
-    h("a", { href: "#/coupons", "data-tab": "coupons" }, icon("ticket"), t("couponsTab")),
+    h("a", { href: "#/cards", "data-tab": "cards" }, icon("cards"), t("cards")),
     h("a", { href: "#/support", "data-tab": "support" }, icon("mail"), t("supportTab")),
     h("a", { href: "#/ratings", "data-tab": "ratings" }, icon("star"), t("ratingsTab")),
     h("a", { href: "#/push", "data-tab": "push" }, icon("bell"), t("pushTab")),
@@ -96,19 +96,19 @@ function route() {
   if (!view) return;
   const hash = location.hash || "#/players";
   const [, section, id] = hash.split("/");
-  // cards, the computer and leagues live under the settings tab
-  const tab = ["cards", "ai", "ranks"].includes(section) ? "settings" : (section || "players");
+  // coupons, the computer and leagues live under the settings tab
+  const tab = ["coupons", "ai", "ranks"].includes(section) ? "settings" : (section || "players");
   for (const a of document.querySelectorAll("[data-tab]")) a.classList.toggle("active", a.dataset.tab === tab);
   window.scrollTo(0, 0);
   if (section === "settings") renderSettings(view, id);
   else if (section === "support") renderSupport(view);
-  else if (section === "coupons") renderCoupons(view);
+  else if (section === "coupons") renderCoupons(underSettings());
   else if (section === "ratings") renderRatings(view);
   else if (section === "push") renderPush(view);
   else if (section === "errors") renderErrors(view);
   else if (section === "ranks") renderRanks(underSettings());
   else if (section === "ai") id ? renderAiDeck(view, decodeURIComponent(id)) : renderAi(underSettings());
-  else if (section === "cards") id ? renderCardEditor(view, decodeURIComponent(id), savedId => { location.hash = `#/cards/${encodeURIComponent(savedId)}`; if (location.hash === currentHash) route(); }) : renderCardList(underSettings());
+  else if (section === "cards") id ? renderCardEditor(view, decodeURIComponent(id), savedId => { location.hash = `#/cards/${encodeURIComponent(savedId)}`; if (location.hash === currentHash) route(); }) : renderCardList(view);
   else id ? renderPlayer(view, decodeURIComponent(id)) : renderPlayerList(view);
   currentHash = location.hash;
 }

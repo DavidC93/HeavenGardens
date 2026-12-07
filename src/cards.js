@@ -101,7 +101,7 @@ export function renderCardList(root) {
       h("a", { class: "btn primary", href: "#/cards/new" }, icon("plus"), t("newCard"))),
     h("div", { class: "toolbar wrap" }, kindChips, rarity, warSel),
     h("div", { class: "toolbar wrap" }, statusChips, seriesSel),
-    seriesBar, summary, grid);
+    ...(seriesBar ? [seriesBar] : []), summary, grid);
 
   function matches(c) {
     const kind = kindOf(c);
@@ -120,7 +120,8 @@ export function renderCardList(root) {
 
   function fill() {
     clear(grid);
-    const list = cards.filter(matches).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+    // drafts first (the cards being worked on), then by id
+    const list = cards.filter(matches).sort((a, b) => (b.draft === true) - (a.draft === true) || a.id.localeCompare(b.id, "en", { numeric: true }));
     summary.textContent = t("showing", list.length);
     if (list.length === 0) grid.append(h("div", { class: "empty" }, t("noCards")));
     for (const c of list) grid.append(cardTile(c));
