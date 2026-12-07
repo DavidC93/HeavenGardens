@@ -5,7 +5,7 @@ import { t } from "./i18n.js";
 import { loadRules } from "./rules.js";
 import { loadCards, renderCardList, renderCardEditor, isDirty, clearDirty } from "./cards.js";
 import { renderPlayerList, renderPlayer } from "./players.js";
-import { renderSettings } from "./settings.js";
+import { renderSettings, backToSettings } from "./settings.js";
 import { renderPush } from "./push.js";
 import { renderAi, renderAiDeck } from "./ai.js";
 import { renderRanks } from "./ranks.js";
@@ -60,10 +60,7 @@ function renderLogin(message) {
 function renderShell() {
   view = h("main", { class: "view" });
   const nav = h("nav", { class: "tabs" },
-    h("a", { href: "#/cards", "data-tab": "cards" }, icon("cards"), t("cards")),
     h("a", { href: "#/players", "data-tab": "players" }, icon("users"), t("players")),
-    h("a", { href: "#/ai", "data-tab": "ai" }, icon("sword"), t("ai")),
-    h("a", { href: "#/ranks", "data-tab": "ranks" }, icon("shield"), t("ranks")),
     h("a", { href: "#/coupons", "data-tab": "coupons" }, icon("ticket"), t("couponsTab")),
     h("a", { href: "#/support", "data-tab": "support" }, icon("mail"), t("supportTab")),
     h("a", { href: "#/ratings", "data-tab": "ratings" }, icon("star"), t("ratingsTab")),
@@ -87,24 +84,32 @@ async function logout() {
   boot();
 }
 
+// a page reached from the settings menu: a way back on top, the page itself below
+function underSettings() {
+  const inner = h("div");
+  clear(view).append(backToSettings(), inner);
+  return inner;
+}
+
 let currentHash = location.hash;
 function route() {
   if (!view) return;
-  const hash = location.hash || "#/cards";
+  const hash = location.hash || "#/players";
   const [, section, id] = hash.split("/");
-  for (const a of document.querySelectorAll("[data-tab]")) a.classList.toggle("active", a.dataset.tab === (section || "cards"));
+  // cards, the computer and leagues live under the settings tab
+  const tab = ["cards", "ai", "ranks"].includes(section) ? "settings" : (section || "players");
+  for (const a of document.querySelectorAll("[data-tab]")) a.classList.toggle("active", a.dataset.tab === tab);
   window.scrollTo(0, 0);
-  if (section === "settings") renderSettings(view);
+  if (section === "settings") renderSettings(view, id);
   else if (section === "support") renderSupport(view);
   else if (section === "coupons") renderCoupons(view);
   else if (section === "ratings") renderRatings(view);
   else if (section === "push") renderPush(view);
   else if (section === "errors") renderErrors(view);
-  else if (section === "ranks") renderRanks(view);
-  else if (section === "ai") id ? renderAiDeck(view, decodeURIComponent(id)) : renderAi(view);
-  else if (section === "players") id ? renderPlayer(view, decodeURIComponent(id)) : renderPlayerList(view);
-  else if (id) renderCardEditor(view, decodeURIComponent(id), savedId => { location.hash = `#/cards/${encodeURIComponent(savedId)}`; if (location.hash === currentHash) route(); });
-  else renderCardList(view);
+  else if (section === "ranks") renderRanks(underSettings());
+  else if (section === "ai") id ? renderAiDeck(view, decodeURIComponent(id)) : renderAi(underSettings());
+  else if (section === "cards") id ? renderCardEditor(view, decodeURIComponent(id), savedId => { location.hash = `#/cards/${encodeURIComponent(savedId)}`; if (location.hash === currentHash) route(); }) : renderCardList(underSettings());
+  else id ? renderPlayer(view, decodeURIComponent(id)) : renderPlayerList(view);
   currentHash = location.hash;
 }
 

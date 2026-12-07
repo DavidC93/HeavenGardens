@@ -2,12 +2,46 @@ import { api } from "./api.js";
 import { h, clear, icon, toast } from "./dom.js";
 import { t } from "./i18n.js";
 
+// The settings tab: a menu of categories, each opening its own page (#/settings/<key>). Cards, the computer
+// and leagues keep their own addresses (#/cards, #/ai, #/ranks) and are reached from here too.
+const CATEGORIES = [
+  { key: "cards", href: "#/cards", icon: "cards" },
+  { key: "ai", href: "#/ai", icon: "sword" },
+  { key: "ranks", href: "#/ranks", icon: "shield" },
+  { key: "versions", icon: "refresh" },
+  { key: "referrals", icon: "users" },
+  { key: "daily", icon: "coin" },
+  { key: "shopad", icon: "apple" },
+];
+
+export function renderSettings(root, sub) {
+  const page = { versions: renderVersions, referrals: renderReferrals, daily: renderDaily, shopad: renderShopAdPage }[sub];
+  if (!page) { renderSettingsMenu(root); return; }
+  const box = h("section", { class: "panel" }, h("div", { class: "muted" }, t("loading")));
+  clear(root).append(backToSettings(), box);
+  page(box);
+}
+
+export function backToSettings() {
+  return h("a", { class: "btn ghost back-settings", href: "#/settings" }, icon("back"), t("set.back"));
+}
+
+function renderSettingsMenu(root) {
+  clear(root).append(
+    h("h2", { class: "settings-title" }, t("settings")),
+    h("div", { class: "settings-grid" }, ...CATEGORIES.map(c =>
+      h("a", { class: "settings-tile", href: c.href || `#/settings/${c.key}` },
+        h("span", { class: "settings-icon" }, icon(c.icon)),
+        h("span", { class: "settings-text" },
+          h("b", {}, t(`set.${c.key}`)),
+          h("span", { class: "hint" }, t(`set.${c.key}Hint`)))))));
+}
+
 // App versions: the oldest Android build that may still play (older ones must update) and the build players are
 // invited to update to. Build numbers are the versionCode shown in Play Console for each release.
-export async function renderSettings(root) {
-  clear(root).append(h("div", { class: "muted" }, t("loading")));
+async function renderVersions(box) {
   const res = await api.get("app-status");
-  if (!res.ok) { clear(root).append(h("div", { class: "empty" }, t("networkError"))); return; }
+  if (!res.ok) { clear(box).append(h("div", { class: "empty" }, t("networkError"))); return; }
   const v = res.data.versions?.android || { min: 0, recommended: 0 };
   const min = h("input", { class: "input", type: "number", min: "0", step: "1", dir: "ltr", value: String(v.min) });
   const recommended = h("input", { class: "input", type: "number", min: "0", step: "1", dir: "ltr", value: String(v.recommended) });
@@ -24,21 +58,17 @@ export async function renderSettings(root) {
     recommended.value = String(v.recommended);
     toast(t("settingsSaved"));
   } }, icon("save"), t("save"));
-  clear(root).append(
-    h("section", { class: "panel" },
-      h("h2", {}, t("versionsTitle")),
-      h("p", { class: "hint" }, t("versionsHint")),
-      h("label", { class: "field" }, h("span", { class: "field-label" }, t("minVersion")), min, h("span", { class: "hint" }, t("minVersionHint"))),
-      h("label", { class: "field" }, h("span", { class: "field-label" }, t("recommendedVersion")), recommended, h("span", { class: "hint" }, t("recommendedVersionHint"))),
-      h("div", { class: "toolbar" }, save)));
-  const referrals = h("section", { class: "panel" }, h("div", { class: "muted" }, t("loading")));
-  root.append(referrals);
-  renderReferrals(referrals);
-  const daily = h("section", { class: "panel" }, h("div", { class: "muted" }, t("loading")));
-  root.append(daily);
-  const shopAd = h("section", { class: "panel" }, h("div", { class: "muted" }, t("loading")));
-  root.append(shopAd);
-  renderDaily(daily, shopAd);
+  clear(box).append(
+    h("h2", {}, t("versionsTitle")),
+    h("p", { class: "hint" }, t("versionsHint")),
+    h("label", { class: "field" }, h("span", { class: "field-label" }, t("minVersion")), min, h("span", { class: "hint" }, t("minVersionHint"))),
+    h("label", { class: "field" }, h("span", { class: "field-label" }, t("recommendedVersion")), recommended, h("span", { class: "hint" }, t("recommendedVersionHint"))),
+    h("div", { class: "toolbar" }, save));
+}
+
+async function renderShopAdPage(box) {
+  const res = await api.get("daily?admin=1");
+  renderShopAd(box, res.ok ? res.data.shopAd : null);
 }
 
 // The shop's daily ad: golden apples for one rewarded ad a day, at the top of the apples tab.
@@ -67,9 +97,8 @@ function renderShopAd(box, data) {
 }
 
 // The daily bonus: the gift of each day of the 7-day cycle (coins, golden apples, packs).
-async function renderDaily(box, shopAdBox) {
+async function renderDaily(box) {
   const res = await api.get("daily?admin=1");
-  renderShopAd(shopAdBox, res.ok ? res.data.shopAd : null);
   if (!res.ok) { clear(box).append(h("h2", {}, t("dailyTitle")), h("div", { class: "empty" }, res.data?.error || t("networkError"))); return; }
   const PACKS = ["basic", "big", "premium"];
   const num = (v, max) => h("input", { class: "input", type: "number", min: "0", max: max || undefined, step: "1", dir: "ltr", value: String(v || 0) });

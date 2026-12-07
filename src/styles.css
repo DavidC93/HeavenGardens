@@ -102,6 +102,15 @@ select.input { cursor: pointer; }
 .section { font-size: 15px; color: var(--gold); margin: 18px 0 8px; }
 .panel > .section:first-child { margin-top: 0; }
 .hint { color: var(--muted); font-size: 13px; }
+/* settings: a menu of categories */
+.settings-title { margin: 4px 0 12px; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.settings-tile { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--radius); color: inherit; }
+.settings-tile:hover { background: var(--panel2); }
+.settings-tile b { display: block; font-size: 16px; }
+.settings-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--panel2); color: var(--gold); }
+.settings-text { min-width: 0; }
+.back-settings { margin-bottom: 10px; }
 .hint.ok { color: var(--ok); }
 .hint.warn { color: var(--warn); }
 .badge { white-space: nowrap; display: inline-block; padding: 1px 8px; margin-inline-start: 6px; border-radius: 999px; background: var(--panel2); color: var(--gold); font-size: 12px; font-weight: 700; }
