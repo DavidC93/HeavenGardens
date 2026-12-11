@@ -1,11 +1,13 @@
 import { db } from "./_lib/db.mjs";
-import { requireAdmin } from "./_lib/auth.mjs";
+import { requireAdmin, requireUser } from "./_lib/auth.mjs";
+import { isTester } from "./_lib/testers.mjs";
 import { activateCards, listCards, saveCard } from "./_lib/cards.mjs";
 import { handleError, json, methodNotAllowed, readJson } from "./_lib/http.mjs";
 
 /**
  * GET                    the live catalog (the game).
  * GET ?admin=1           admins: every card, drafts included, each with draft: true|false (back office).
+ * GET ?drafts=1          testers (and admins), from the tester app version: the same, so drafts can be tried in games.
  * POST { card }          admins: create (as a draft) or update a card. Returns { cards } (live, for the game's admin
  *                        screen) and { all } (with drafts, for the back office).
  * POST { action: "activate", ids }   admins: make drafts live. Final: a live card is never switched off.
@@ -16,6 +18,11 @@ export async function handler(event) {
     if (event.httpMethod === "GET") {
       if (event.queryStringParameters?.admin === "1") {
         await requireAdmin(event);
+        return json(200, await listCards(sql, { drafts: true }));
+      }
+      if (event.queryStringParameters?.drafts === "1") {
+        const user = await requireUser(event);
+        if (!(await isTester(sql, user))) return json(403, { error: "tester_required" });
         return json(200, await listCards(sql, { drafts: true }));
       }
       return json(200, await listCards(sql));

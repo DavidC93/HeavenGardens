@@ -4,6 +4,7 @@ import { handleError, json, methodNotAllowed, readJson } from "./_lib/http.mjs";
 import { rateLimit } from "./_lib/ratelimit.mjs";
 import { ECONOMY, RARITIES, ensureStarter, httpError, loadCatalog, loadState, maxCopiesOf } from "./_lib/economy.mjs";
 import { leagueOf, loadRanks, playerRank, seasonAt, seasonResetPoints } from "./_lib/ranks.mjs";
+import { setTester } from "./_lib/testers.mjs";
 
 /**
  * Back office: players (admins only).
@@ -15,6 +16,7 @@ import { leagueOf, loadRanks, playerRank, seasonAt, seasonResetPoints } from "./
  *   POST { action: "setPassword", userId, password }
  *        a new password for a player who forgot theirs (they sign in with their email); every session of the player
  *        ends, and the change is logged with the admin (never the password)
+ *   POST { action: "setTester", userId, on }   a tester sees the draft cards in the tester app version
  */
 /** The list price of a store product in dollars (Google charges local prices; this is the base price set in Play Console). */
 const usdOf = productId => Number(ECONOMY.appleProducts.find(p => p.id === productId)?.usd || 0);
@@ -130,6 +132,7 @@ export async function handler(event) {
     if (event.httpMethod !== "POST") return methodNotAllowed(["GET", "POST"]);
     const body = await readJson(event);
     if (body.action === "setPassword") return json(200, await setPassword(sql, admin, body));
+    if (body.action === "setTester") return json(200, { ok: true, tester: await setTester(sql, body.userId, body.on === true) });
     if (body.action !== "grant") throw httpError(400, "unknown_action");
     const userId = String(body.userId || "");
     const [user] = await sql`select id from app_users where id::text = ${userId}`;
@@ -213,7 +216,8 @@ async function setPassword(sql, admin, body) {
 async function playerDetail(sql, id) {
   const [user] = await sql`
     select id, email, display_name, role, created_at, to_jsonb(u) ->> 'nickname' as nickname,
-      (to_jsonb(u) ->> 'last_seen_at')::timestamptz as last_seen_at, to_jsonb(u) ->> 'last_client' as last_client
+      (to_jsonb(u) ->> 'last_seen_at')::timestamptz as last_seen_at, to_jsonb(u) ->> 'last_client' as last_client,
+      coalesce((to_jsonb(u) ->> 'tester')::boolean, false) as tester
     from app_users u where id::text = ${String(id)}
   `;
   if (!user) throw httpError(404, "player_not_found");

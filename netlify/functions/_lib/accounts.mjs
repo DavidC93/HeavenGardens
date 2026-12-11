@@ -49,5 +49,7 @@ export async function userWithProviders(sql, userId) {
   const ids = await sql`select provider from user_identities where user_id = ${userId} order by provider`;
   // a returning player (any finished game, the tutorial's included): a fresh install skips the tutorial
   const [p] = await sql`select exists(select 1 from match_results where user_id = ${userId}) as played`;
-  return { ...user, providers: ids.map(r => r.provider), played: !!p?.played };
+  // testers (and admins) see the draft cards in the tester app version
+  const [t] = await sql`select coalesce((to_jsonb(u) ->> 'tester')::boolean, false) as tester from app_users u where id = ${userId}`;
+  return { ...user, providers: ids.map(r => r.provider), played: !!p?.played, tester: user?.role === "admin" || t?.tester === true };
 }

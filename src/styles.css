@@ -198,6 +198,7 @@ select.input { cursor: pointer; }
 .picker-item:hover:not(:disabled) { border-color: color-mix(in srgb, var(--ab) 60%, transparent); background: var(--panel2); }
 .picker-item .ability-dot { background: var(--ab); }
 .picker-item:disabled { cursor: default; }
+.active-badge { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; background: #7c3aed; color: #fff; font-size: 11px; font-weight: 700; vertical-align: middle; }
 
 /* card info (long press in the computer's deck editor) */
 .card-info { width: min(420px, calc(100vw - 24px)); }

@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-10-13T15:26:55.3405614Z",
+  "exportedAt": "2026-12-11T16:05:55.5078604Z",
   "limits": {
     "maxAbilities": 3,
     "maxGodAbilities": 3,
@@ -54,8 +54,12 @@
         "he": "פיזי",
         "en": "Physical"
       },
-      "strong": ["אנרגיה"],
-      "weak": ["קסם"]
+      "strong": [
+        "אנרגיה"
+      ],
+      "weak": [
+        "קסם"
+      ]
     },
     {
       "id": "אלמנטלי",
@@ -63,8 +67,12 @@
         "he": "אלמנטלי",
         "en": "Elemental"
       },
-      "strong": ["קסם"],
-      "weak": ["אנרגיה"]
+      "strong": [
+        "קסם"
+      ],
+      "weak": [
+        "אנרגיה"
+      ]
     },
     {
       "id": "אנרגיה",
@@ -72,8 +80,12 @@
         "he": "אנרגיה",
         "en": "Energy"
       },
-      "strong": ["אלמנטלי"],
-      "weak": ["פיזי"]
+      "strong": [
+        "אלמנטלי"
+      ],
+      "weak": [
+        "פיזי"
+      ]
     },
     {
       "id": "קסם",
@@ -81,8 +93,12 @@
         "he": "קסם",
         "en": "Magic"
       },
-      "strong": ["פיזי"],
-      "weak": ["אלמנטלי"]
+      "strong": [
+        "פיזי"
+      ],
+      "weak": [
+        "אלמנטלי"
+      ]
     },
     {
       "id": "משולב",
@@ -107,7 +123,10 @@
         "he": "מתעלמת לגמרי מההגנה של המפלצת היריבה בזמן תקיפה.",
         "en": "Completely ignores the defending monster's defense when attacking."
       },
-      "color": "#4073D9"
+      "color": "#4073D9",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "lifesteal1",
@@ -121,7 +140,10 @@
         "he": "כאשר המפלצת תוקפת בהצלחה, היא מתרפאת ב־1.",
         "en": "After a successful attack, heals itself by 1."
       },
-      "color": "#CC0D26"
+      "color": "#CC0D26",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "lifesteal2",
@@ -135,7 +157,10 @@
         "he": "כאשר המפלצת תוקפת, היא מתרפאת בכמות הנזק שעשתה, עד 2.",
         "en": "When it attacks, heals itself by the damage dealt, up to 2."
       },
-      "color": "#CC0D26"
+      "color": "#CC0D26",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "lifesteal3",
@@ -149,7 +174,10 @@
         "he": "כאשר המפלצת תוקפת, היא מתרפאת בכמות הנזק שעשתה, עד 3.",
         "en": "When it attacks, heals itself by the damage dealt, up to 3."
       },
-      "color": "#CC0D26"
+      "color": "#CC0D26",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "rage",
@@ -163,7 +191,10 @@
         "he": "בכל פעם שהמפלצת מותקפת ונשארת בחיים, היא מקבלת +1 התקפה ו־+1 הגנה.",
         "en": "Each time it is attacked and survives, gains +1 attack and +1 defense."
       },
-      "color": "#E64C1A"
+      "color": "#E64C1A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "healer1",
@@ -177,7 +208,10 @@
         "he": "לפני תחילת קרב, מרפא ב־1 את שאר המפלצות בצד שלו.",
         "en": "Before combat, heals the other monsters on its side by 1."
       },
-      "color": "#1AA659"
+      "color": "#1AA659",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "healer2",
@@ -191,7 +225,10 @@
         "he": "לפני תחילת קרב, מרפא ב־2 את שאר המפלצות בצד שלו.",
         "en": "Before combat, heals the other monsters on its side by 2."
       },
-      "color": "#1AA659"
+      "color": "#1AA659",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "healer3",
@@ -205,7 +242,10 @@
         "he": "לפני תחילת קרב, מרפא ב־3 את שאר המפלצות בצד שלו.",
         "en": "Before combat, heals the other monsters on its side by 3."
       },
-      "color": "#1AA659"
+      "color": "#1AA659",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "guard1",
@@ -219,7 +259,10 @@
         "he": "מפחית 1 נזק מכל התקפה שמגיעה אליו. תמיד נשאר נזק של לפחות 1.",
         "en": "Reduces every incoming attack by 1 damage. At least 1 damage always gets through."
       },
-      "color": "#3373D9"
+      "color": "#3373D9",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "guard2",
@@ -233,7 +276,10 @@
         "he": "מפחית 2 נזק מכל התקפה שמגיעה אליו. תמיד נשאר נזק של לפחות 1.",
         "en": "Reduces every incoming attack by 2 damage. At least 1 damage always gets through."
       },
-      "color": "#3373D9"
+      "color": "#3373D9",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "guard3",
@@ -247,7 +293,10 @@
         "he": "מפחית 3 נזק מכל התקפה שמגיעה אליו. תמיד נשאר נזק של לפחות 1.",
         "en": "Reduces every incoming attack by 3 damage. At least 1 damage always gets through."
       },
-      "color": "#3373D9"
+      "color": "#3373D9",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "haste",
@@ -261,7 +310,10 @@
         "he": "אם זו המפלצת היחידה בצד שלה בזירה, היא מקבלת +20 מהירות לצורך סדר התקיפה, עד מקסימום 100.",
         "en": "If it is the only monster on its side, gains +20 speed for attack order (max 100)."
       },
-      "color": "#1A99BF"
+      "color": "#1A99BF",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "revenge1",
@@ -275,7 +327,10 @@
         "he": "כאשר המפלצת מושמדת, היא גורמת 2 נזק למטרה שמולה, או 1 נזק ישיר לשחקן אם אין מולה מטרה.",
         "en": "When destroyed, deals 2 damage to the target opposite, or 1 direct damage to the player if there is none."
       },
-      "color": "#4C4C4C"
+      "color": "#4C4C4C",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "revenge2",
@@ -289,7 +344,10 @@
         "he": "כאשר המפלצת מושמדת, היא גורמת 4 נזק למטרה שמולה, או 2 נזק ישיר לשחקן אם אין מולה מטרה.",
         "en": "When destroyed, deals 4 damage to the target opposite, or 2 direct damage to the player if there is none."
       },
-      "color": "#4C4C4C"
+      "color": "#4C4C4C",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "revenge3",
@@ -303,7 +361,10 @@
         "he": "כאשר המפלצת מושמדת, היא גורמת 6 נזק למטרה שמולה, או 2 נזק ישיר לשחקן אם אין מולה מטרה.",
         "en": "When destroyed, deals 6 damage to the target opposite, or 2 direct damage to the player if there is none."
       },
-      "color": "#4C4C4C"
+      "color": "#4C4C4C",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "poison1",
@@ -317,7 +378,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 15% להרעיל את האויב. מפלצת מורעלת מאבדת 1 חיים בסוף כל קרב.",
         "en": "After a successful attack, 15% chance to poison the enemy. Poisoned monsters lose 1 health at the end of each battle."
       },
-      "color": "#4CA61A"
+      "color": "#4CA61A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "poison2",
@@ -331,7 +395,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 30% להרעיל את האויב. מפלצת מורעלת מאבדת 1 חיים בסוף כל קרב.",
         "en": "After a successful attack, 30% chance to poison the enemy. Poisoned monsters lose 1 health at the end of each battle."
       },
-      "color": "#4CA61A"
+      "color": "#4CA61A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "poison3",
@@ -345,7 +412,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 50% להרעיל את האויב. מפלצת מורעלת מאבדת 1 חיים בסוף כל קרב.",
         "en": "After a successful attack, 50% chance to poison the enemy. Poisoned monsters lose 1 health at the end of each battle."
       },
-      "color": "#4CA61A"
+      "color": "#4CA61A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "breakthrough",
@@ -359,7 +429,10 @@
         "he": "כאשר המפלצת תוקפת ישירות את השחקן היריב, היא גורמת 2 נזק במקום 1.",
         "en": "Deals 2 damage instead of 1 when attacking the opposing player directly."
       },
-      "color": "#8C5926"
+      "color": "#8C5926",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "tough",
@@ -373,7 +446,10 @@
         "he": "המפלצת לא יכולה לספוג יותר מ־3 נזק מהתקפה אחת.",
         "en": "Cannot take more than 3 damage from a single attack."
       },
-      "color": "#737373"
+      "color": "#737373",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "strengthen1",
@@ -387,7 +463,10 @@
         "he": "לפני שהקרב מתחיל, המפלצת מקבלת +1 התקפה, עד מקסימום 99.",
         "en": "Before combat, gains +1 attack (max 99)."
       },
-      "color": "#8C591A"
+      "color": "#8C591A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "strengthen2",
@@ -401,7 +480,10 @@
         "he": "לפני שהקרב מתחיל, המפלצת מקבלת +2 התקפה, עד מקסימום 99.",
         "en": "Before combat, gains +2 attack (max 99)."
       },
-      "color": "#8C591A"
+      "color": "#8C591A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "fortify1",
@@ -415,7 +497,10 @@
         "he": "לפני שהקרב מתחיל, המפלצת מקבלת +1 הגנה, עד מקסימום 99.",
         "en": "Before combat, gains +1 defense (max 99)."
       },
-      "color": "#4059BF"
+      "color": "#4059BF",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "fortify2",
@@ -429,7 +514,10 @@
         "he": "לפני שהקרב מתחיל, המפלצת מקבלת +2 הגנה, עד מקסימום 99.",
         "en": "Before combat, gains +2 defense (max 99)."
       },
-      "color": "#4059BF"
+      "color": "#4059BF",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "regen1",
@@ -443,7 +531,10 @@
         "he": "לפני שהקרב מתחיל, המפלצת מתרפאת ב־1 חיים, עד למקסימום החיים שלה.",
         "en": "Before combat, heals 1 hp up to its maximum."
       },
-      "color": "#D92640"
+      "color": "#D92640",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "regen2",
@@ -457,7 +548,10 @@
         "he": "לפני שהקרב מתחיל, המפלצת מתרפאת ב־2 חיים, עד למקסימום החיים שלה.",
         "en": "Before combat, heals 2 hp up to its maximum."
       },
-      "color": "#D92640"
+      "color": "#D92640",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "energy1",
@@ -471,7 +565,10 @@
         "he": "בתחילת התור שלך, מעניק 1 אנ״ח נוסף.",
         "en": "At the start of your turn, grants 1 extra energy."
       },
-      "color": "#F2990D"
+      "color": "#F2990D",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "energy2",
@@ -485,7 +582,10 @@
         "he": "בתחילת התור שלך, מעניק 2 אנ״ח נוספים.",
         "en": "At the start of your turn, grants 2 extra energy."
       },
-      "color": "#F2990D"
+      "color": "#F2990D",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "leader1",
@@ -499,7 +599,10 @@
         "he": "לפני שהקרב מתחיל, מחזק ב־1 התקפה את כל המפלצות בצד שלך מאותו סוג יצור כמו המנהיג, עד מקסימום 99.",
         "en": "Before combat, gives +1 attack to all your monsters of the leader's race (max 99)."
       },
-      "color": "#E6A60D"
+      "color": "#E6A60D",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "leader2",
@@ -513,7 +616,10 @@
         "he": "לפני שהקרב מתחיל, מחזק ב־2 התקפה את כל המפלצות בצד שלך מאותו סוג יצור כמו המנהיג, עד מקסימום 99.",
         "en": "Before combat, gives +2 attack to all your monsters of the leader's race (max 99)."
       },
-      "color": "#E6A60D"
+      "color": "#E6A60D",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "souleater1",
@@ -527,7 +633,10 @@
         "he": "מקבלת +1 התקפה על כל קלף שהיא משמידה.",
         "en": "Gains +1 attack for every card it destroys."
       },
-      "color": "#7333A6"
+      "color": "#7333A6",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "souleater2",
@@ -541,7 +650,10 @@
         "he": "מקבלת +2 התקפה על כל קלף שהיא משמידה.",
         "en": "Gains +2 attack for every card it destroys."
       },
-      "color": "#7333A6"
+      "color": "#7333A6",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "souleater3",
@@ -555,7 +667,10 @@
         "he": "מקבלת +3 התקפה על כל קלף שהיא משמידה.",
         "en": "Gains +3 attack for every card it destroys."
       },
-      "color": "#7333A6"
+      "color": "#7333A6",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "underworld1",
@@ -569,7 +684,10 @@
         "he": "מקבלת +1 התקפה על כל מפלצת שלך בשאול.",
         "en": "Gains +1 attack for every monster of yours in the Underworld."
       },
-      "color": "#731A26"
+      "color": "#731A26",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "underworld2",
@@ -583,7 +701,10 @@
         "he": "מקבלת +2 התקפה על כל מפלצת שלך בשאול.",
         "en": "Gains +2 attack for every monster of yours in the Underworld."
       },
-      "color": "#731A26"
+      "color": "#731A26",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "underworld3",
@@ -597,7 +718,10 @@
         "he": "מקבלת +3 התקפה על כל מפלצת שלך בשאול.",
         "en": "Gains +3 attack for every monster of yours in the Underworld."
       },
-      "color": "#731A26"
+      "color": "#731A26",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "dodge1",
@@ -611,7 +735,10 @@
         "he": "סיכוי של 15% להתחמק ממתקפה.",
         "en": "15% chance to dodge an attack."
       },
-      "color": "#3399A6"
+      "color": "#3399A6",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "dodge2",
@@ -625,7 +752,10 @@
         "he": "סיכוי של 30% להתחמק ממתקפה.",
         "en": "30% chance to dodge an attack."
       },
-      "color": "#3399A6"
+      "color": "#3399A6",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "dodge3",
@@ -639,7 +769,10 @@
         "he": "סיכוי של 50% להתחמק ממתקפה.",
         "en": "50% chance to dodge an attack."
       },
-      "color": "#3399A6"
+      "color": "#3399A6",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "drain1",
@@ -653,7 +786,10 @@
         "he": "בתחילת כל תור שלך, שואב 1 אנ״ח מהיריב ומעביר אותה אליך.",
         "en": "At the start of each of your turns, steals 1 energy from the opponent."
       },
-      "color": "#9933B2"
+      "color": "#9933B2",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "drain2",
@@ -667,7 +803,10 @@
         "he": "בתחילת כל תור שלך, שואב 2 אנ״ח מהיריב ומעביר אותן אליך.",
         "en": "At the start of each of your turns, steals 2 energy from the opponent."
       },
-      "color": "#9933B2"
+      "color": "#9933B2",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "curser1",
@@ -681,7 +820,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 12% להטיל קללה על האויב.",
         "en": "After a successful attack, 12% chance to curse the enemy."
       },
-      "color": "#801A99"
+      "color": "#801A99",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "curser2",
@@ -695,7 +837,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 25% להטיל קללה על האויב.",
         "en": "After a successful attack, 25% chance to curse the enemy."
       },
-      "color": "#801A99"
+      "color": "#801A99",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "curser3",
@@ -709,7 +854,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 40% להטיל קללה על האויב.",
         "en": "After a successful attack, 40% chance to curse the enemy."
       },
-      "color": "#801A99"
+      "color": "#801A99",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "paralyzer1",
@@ -723,7 +871,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 15% לשתק את האויב.",
         "en": "After a successful attack, 15% chance to paralyze the enemy."
       },
-      "color": "#1A8CD9"
+      "color": "#1A8CD9",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "paralyzer2",
@@ -737,7 +888,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 30% לשתק את האויב.",
         "en": "After a successful attack, 30% chance to paralyze the enemy."
       },
-      "color": "#1A8CD9"
+      "color": "#1A8CD9",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "paralyzer3",
@@ -751,7 +905,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 50% לשתק את האויב.",
         "en": "After a successful attack, 50% chance to paralyze the enemy."
       },
-      "color": "#1A8CD9"
+      "color": "#1A8CD9",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "freezer1",
@@ -765,7 +922,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 15% להקפיא את האויב.",
         "en": "After a successful attack, 15% chance to freeze the enemy."
       },
-      "color": "#4CB2F2"
+      "color": "#4CB2F2",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "freezer2",
@@ -779,7 +939,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 30% להקפיא את האויב.",
         "en": "After a successful attack, 30% chance to freeze the enemy."
       },
-      "color": "#4CB2F2"
+      "color": "#4CB2F2",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "freezer3",
@@ -793,7 +956,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 50% להקפיא את האויב.",
         "en": "After a successful attack, 50% chance to freeze the enemy."
       },
-      "color": "#4CB2F2"
+      "color": "#4CB2F2",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "avenger",
@@ -807,7 +973,10 @@
         "he": "כאשר מפלצת אחרת שלך מושמדת על ידי האויב, עוברת למצב התעלות.",
         "en": "When another monster of yours is destroyed by the enemy, it becomes exalted."
       },
-      "color": "#D9331A"
+      "color": "#D9331A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "laststand",
@@ -821,7 +990,10 @@
         "he": "כאשר נשארו לך 3 חיים או פחות, עוברת למצב התעלות.",
         "en": "When you are down to 3 health or less, it becomes exalted."
       },
-      "color": "#CC8C1A"
+      "color": "#CC8C1A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "crit1",
@@ -835,7 +1007,10 @@
         "he": "סיכוי של 15% לגרום נזק כפול בהתקפה.",
         "en": "15% chance to deal double damage when attacking."
       },
-      "color": "#E63326"
+      "color": "#E63326",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "crit2",
@@ -849,7 +1024,10 @@
         "he": "סיכוי של 30% לגרום נזק כפול בהתקפה.",
         "en": "30% chance to deal double damage when attacking."
       },
-      "color": "#E63326"
+      "color": "#E63326",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "crit3",
@@ -863,7 +1041,10 @@
         "he": "סיכוי של 50% לגרום נזק כפול בהתקפה.",
         "en": "50% chance to deal double damage when attacking."
       },
-      "color": "#E63326"
+      "color": "#E63326",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "area",
@@ -877,7 +1058,10 @@
         "he": "כשהיא תוקפת מפלצת, גם המפלצות שלידה סופגות חצי מהנזק, פחות ההגנה שלהן (לפחות 1).",
         "en": "When it attacks a monster, the monsters beside it take half the damage too, minus their own defense (at least 1)."
       },
-      "color": "#D9731A"
+      "color": "#D9731A",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "burn1",
@@ -891,7 +1075,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 15% לשרוף את האויב. מפלצת שרופה סופגת 3 נזק בסוף הקרב, 2 בקרב הבא ו־1 בזה שאחריו.",
         "en": "After a successful attack, 15% chance to set the enemy on fire. A burning monster takes 3 damage at the end of the battle, 2 in the next and 1 in the one after."
       },
-      "color": "#F2660D"
+      "color": "#F2660D",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "burn2",
@@ -905,7 +1092,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 30% לשרוף את האויב. מפלצת שרופה סופגת 3 נזק בסוף הקרב, 2 בקרב הבא ו־1 בזה שאחריו.",
         "en": "After a successful attack, 30% chance to set the enemy on fire. A burning monster takes 3 damage at the end of the battle, 2 in the next and 1 in the one after."
       },
-      "color": "#F2660D"
+      "color": "#F2660D",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "burn3",
@@ -919,7 +1109,10 @@
         "he": "בהתקפה מוצלחת, סיכוי של 50% לשרוף את האויב. מפלצת שרופה סופגת 3 נזק בסוף הקרב, 2 בקרב הבא ו־1 בזה שאחריו.",
         "en": "After a successful attack, 50% chance to set the enemy on fire. A burning monster takes 3 damage at the end of the battle, 2 in the next and 1 in the one after."
       },
-      "color": "#F2660D"
+      "color": "#F2660D",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "motivation1",
@@ -933,7 +1126,10 @@
         "he": "כל עוד היא בזירה, שאר המפלצות שלך בזירה מקבלות +2 התקפה.",
         "en": "While it is on the board, your other monsters on the board get +2 attack."
       },
-      "color": "#D92659"
+      "color": "#D92659",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "motivation2",
@@ -947,7 +1143,10 @@
         "he": "כל עוד היא בזירה, שאר המפלצות שלך בזירה מקבלות +4 התקפה.",
         "en": "While it is on the board, your other monsters on the board get +4 attack."
       },
-      "color": "#D92659"
+      "color": "#D92659",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
     },
     {
       "id": "motivation3",
@@ -961,7 +1160,418 @@
         "he": "כל עוד היא בזירה, שאר המפלצות שלך בזירה מקבלות +6 התקפה.",
         "en": "While it is on the board, your other monsters on the board get +6 attack."
       },
-      "color": "#D92659"
+      "color": "#D92659",
+      "active": false,
+      "cost": 0,
+      "newIn": ""
+    },
+    {
+      "id": "act_slay",
+      "base": "act_slay",
+      "level": 0,
+      "name": {
+        "he": "קטילה",
+        "en": "Slay"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 8 אנ״ח: הורגת מפלצת של היריב. אל סופג במקום זה 10 נזק.",
+        "en": "Once per turn, for 8 energy: destroys an enemy monster. A god takes 10 damage instead."
+      },
+      "color": "#731A8C",
+      "active": true,
+      "cost": 8,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_banish",
+      "base": "act_banish",
+      "level": 0,
+      "name": {
+        "he": "גירוש",
+        "en": "Banish"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 5 אנ״ח: מחזירה מפלצת של היריב ליד שלו. אלים חסינים.",
+        "en": "Once per turn, for 5 energy: sends an enemy monster back to its owner's hand. Gods are immune."
+      },
+      "color": "#6626B2",
+      "active": true,
+      "cost": 5,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_ignite",
+      "base": "act_ignite",
+      "level": 0,
+      "name": {
+        "he": "הצתה",
+        "en": "Ignite"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 3 אנ״ח: שורפת מפלצת של היריב. מפלצת שרופה סופגת 3 נזק בסוף הקרב, 2 בקרב הבא ו־1 בזה שאחריו.",
+        "en": "Once per turn, for 3 energy: sets an enemy monster on fire. A burning monster takes 3 damage at the end of the battle, 2 in the next and 1 in the one after."
+      },
+      "color": "#99268C",
+      "active": true,
+      "cost": 3,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_venom",
+      "base": "act_venom",
+      "level": 0,
+      "name": {
+        "he": "הרעלה",
+        "en": "Venom"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 2 אנ״ח: מרעילה מפלצת של היריב. מפלצת מורעלת מאבדת 1 חיים בסוף כל קרב.",
+        "en": "Once per turn, for 2 energy: poisons an enemy monster. A poisoned monster loses 1 health at the end of every battle."
+      },
+      "color": "#593399",
+      "active": true,
+      "cost": 2,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_paralyze",
+      "base": "act_paralyze",
+      "level": 0,
+      "name": {
+        "he": "שיתוק",
+        "en": "Paralyze"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 3 אנ״ח: משתקת מפלצת של היריב, והיא מדלגת על ההתקפה הבאה שלה.",
+        "en": "Once per turn, for 3 energy: paralyzes an enemy monster: it skips its next attack."
+      },
+      "color": "#4C33BF",
+      "active": true,
+      "cost": 3,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_frost",
+      "base": "act_frost",
+      "level": 0,
+      "name": {
+        "he": "הקפאה",
+        "en": "Frost"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 3 אנ״ח: מקפיאה מפלצת של היריב, והמהירות שלה יורדת בחצי לשתי התקפות. אלים חסינים.",
+        "en": "Once per turn, for 3 energy: freezes an enemy monster: its speed is halved for two attacks. Gods are immune."
+      },
+      "color": "#4C4CCC",
+      "active": true,
+      "cost": 3,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_hex",
+      "base": "act_hex",
+      "level": 0,
+      "name": {
+        "he": "קללה",
+        "en": "Hex"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 4 אנ״ח: מקללת מפלצת של היריב, והיכולות שלה מפסיקות לעבוד עד שהיא מתה.",
+        "en": "Once per turn, for 4 energy: curses an enemy monster: its abilities stop working until it dies."
+      },
+      "color": "#801A99",
+      "active": true,
+      "cost": 4,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_strike1",
+      "base": "act_strike",
+      "level": 1,
+      "name": {
+        "he": "מכה 1",
+        "en": "Strike 1"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 2 אנ״ח: גורמת 3 נזק למפלצת של היריב.",
+        "en": "Once per turn, for 2 energy: deals 3 damage to an enemy monster."
+      },
+      "color": "#991F73",
+      "active": true,
+      "cost": 2,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_strike2",
+      "base": "act_strike",
+      "level": 2,
+      "name": {
+        "he": "מכה 2",
+        "en": "Strike 2"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 4 אנ״ח: גורמת 5 נזק למפלצת של היריב.",
+        "en": "Once per turn, for 4 energy: deals 5 damage to an enemy monster."
+      },
+      "color": "#991F73",
+      "active": true,
+      "cost": 4,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_strike3",
+      "base": "act_strike",
+      "level": 3,
+      "name": {
+        "he": "מכה 3",
+        "en": "Strike 3"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 6 אנ״ח: גורמת 8 נזק למפלצת של היריב.",
+        "en": "Once per turn, for 6 energy: deals 8 damage to an enemy monster."
+      },
+      "color": "#991F73",
+      "active": true,
+      "cost": 6,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_weaken1",
+      "base": "act_weaken",
+      "level": 1,
+      "name": {
+        "he": "החלשה 1",
+        "en": "Weaken 1"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 2 אנ״ח: מורידה לתמיד 2 התקפה למפלצת של היריב, עד מינימום 1. אלים חסינים.",
+        "en": "Once per turn, for 2 energy: permanently lowers an enemy monster's attack by 2, to a minimum of 1. Gods are immune."
+      },
+      "color": "#732699",
+      "active": true,
+      "cost": 2,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_weaken2",
+      "base": "act_weaken",
+      "level": 2,
+      "name": {
+        "he": "החלשה 2",
+        "en": "Weaken 2"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 3 אנ״ח: מורידה לתמיד 3 התקפה למפלצת של היריב, עד מינימום 1. אלים חסינים.",
+        "en": "Once per turn, for 3 energy: permanently lowers an enemy monster's attack by 3, to a minimum of 1. Gods are immune."
+      },
+      "color": "#732699",
+      "active": true,
+      "cost": 3,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "act_weaken3",
+      "base": "act_weaken",
+      "level": 3,
+      "name": {
+        "he": "החלשה 3",
+        "en": "Weaken 3"
+      },
+      "desc": {
+        "he": "פעם בתור, תמורת 4 אנ״ח: מורידה לתמיד 5 התקפה למפלצת של היריב, עד מינימום 1. אלים חסינים.",
+        "en": "Once per turn, for 4 energy: permanently lowers an enemy monster's attack by 5, to a minimum of 1. Gods are immune."
+      },
+      "color": "#732699",
+      "active": true,
+      "cost": 4,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "shieldbarrier1",
+      "base": "shieldbarrier",
+      "level": 1,
+      "name": {
+        "he": "שריון מגן 1",
+        "en": "Shield Barrier 1"
+      },
+      "desc": {
+        "he": "כל עוד היא בזירה, המפלצות שלך שצמודות אליה מקבלות +2 הגנה.",
+        "en": "While it is on the board, your monsters beside it get +2 defense."
+      },
+      "color": "#2680BF",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "shieldbarrier2",
+      "base": "shieldbarrier",
+      "level": 2,
+      "name": {
+        "he": "שריון מגן 2",
+        "en": "Shield Barrier 2"
+      },
+      "desc": {
+        "he": "כל עוד היא בזירה, המפלצות שלך שצמודות אליה מקבלות +3 הגנה.",
+        "en": "While it is on the board, your monsters beside it get +3 defense."
+      },
+      "color": "#2680BF",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "shieldbarrier3",
+      "base": "shieldbarrier",
+      "level": 3,
+      "name": {
+        "he": "שריון מגן 3",
+        "en": "Shield Barrier 3"
+      },
+      "desc": {
+        "he": "כל עוד היא בזירה, המפלצות שלך שצמודות אליה מקבלות +5 הגנה.",
+        "en": "While it is on the board, your monsters beside it get +5 defense."
+      },
+      "color": "#2680BF",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "magicbarrier1",
+      "base": "magicbarrier",
+      "level": 1,
+      "name": {
+        "he": "מחסום קסום 1",
+        "en": "Magic Barrier 1"
+      },
+      "desc": {
+        "he": "חוסם קסם אחד או יכולת אקטיבית אחת של היריב שמכוונים אליה. מה שנחסם לא עושה כלום.",
+        "en": "Blocks one enemy spell or active ability aimed at it. What is blocked does nothing."
+      },
+      "color": "#8C4CE6",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "magicbarrier2",
+      "base": "magicbarrier",
+      "level": 2,
+      "name": {
+        "he": "מחסום קסום 2",
+        "en": "Magic Barrier 2"
+      },
+      "desc": {
+        "he": "חוסם 2 קסמים או יכולות אקטיביות של היריב שמכוונים אליה, אחד בכל פעם. מה שנחסם לא עושה כלום.",
+        "en": "Blocks 2 enemy spells or active abilities aimed at it, one at a time. What is blocked does nothing."
+      },
+      "color": "#8C4CE6",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "magicbarrier3",
+      "base": "magicbarrier",
+      "level": 3,
+      "name": {
+        "he": "מחסום קסום 3",
+        "en": "Magic Barrier 3"
+      },
+      "desc": {
+        "he": "חוסם 3 קסמים או יכולות אקטיביות של היריב שמכוונים אליה, אחד בכל פעם. מה שנחסם לא עושה כלום.",
+        "en": "Blocks 3 enemy spells or active abilities aimed at it, one at a time. What is blocked does nothing."
+      },
+      "color": "#8C4CE6",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "lonefury",
+      "base": "lonefury",
+      "level": 0,
+      "name": {
+        "he": "זעם בודד",
+        "en": "Lone Fury"
+      },
+      "desc": {
+        "he": "כשהיא היחידה בצד שלה בזירה, ההתקפה שלה כפולה.",
+        "en": "While it is alone on its side of the board, its attack is doubled."
+      },
+      "color": "#CC4026",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "loneguard",
+      "base": "loneguard",
+      "level": 0,
+      "name": {
+        "he": "חומה בודדה",
+        "en": "Lone Guard"
+      },
+      "desc": {
+        "he": "כשהיא היחידה בצד שלה בזירה, ההגנה שלה כפולה.",
+        "en": "While it is alone on its side of the board, its defense is doubled."
+      },
+      "color": "#4C6699",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "thorns1",
+      "base": "thorns",
+      "level": 1,
+      "name": {
+        "he": "קוצים 1",
+        "en": "Thorns 1"
+      },
+      "desc": {
+        "he": "מפלצת שתוקפת אותה סופגת 2 נזק בחזרה, בלי התחשבות בהגנה.",
+        "en": "A monster that attacks it takes 2 damage back, ignoring defense."
+      },
+      "color": "#408033",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "thorns2",
+      "base": "thorns",
+      "level": 2,
+      "name": {
+        "he": "קוצים 2",
+        "en": "Thorns 2"
+      },
+      "desc": {
+        "he": "מפלצת שתוקפת אותה סופגת 3 נזק בחזרה, בלי התחשבות בהגנה.",
+        "en": "A monster that attacks it takes 3 damage back, ignoring defense."
+      },
+      "color": "#408033",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
+    },
+    {
+      "id": "thorns3",
+      "base": "thorns",
+      "level": 3,
+      "name": {
+        "he": "קוצים 3",
+        "en": "Thorns 3"
+      },
+      "desc": {
+        "he": "מפלצת שתוקפת אותה סופגת 5 נזק בחזרה, בלי התחשבות בהגנה.",
+        "en": "A monster that attacks it takes 5 damage back, ignoring defense."
+      },
+      "color": "#408033",
+      "active": false,
+      "cost": 0,
+      "newIn": "1.002.000"
     }
   ],
   "spellTargets": [
@@ -1029,7 +1639,9 @@
         "he": "נזק",
         "en": "Damage"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "heal",
@@ -1037,7 +1649,10 @@
         "he": "ריפוי",
         "en": "Heal"
       },
-      "targets": ["friendly", "allFriendly"]
+      "targets": [
+        "friendly",
+        "allFriendly"
+      ]
     },
     {
       "id": "buffAttack",
@@ -1045,7 +1660,10 @@
         "he": "חיזוק התקפה",
         "en": "Attack buff"
       },
-      "targets": ["friendly", "allFriendly"]
+      "targets": [
+        "friendly",
+        "allFriendly"
+      ]
     },
     {
       "id": "buffDefense",
@@ -1053,7 +1671,10 @@
         "he": "חיזוק הגנה",
         "en": "Defense buff"
       },
-      "targets": ["friendly", "allFriendly"]
+      "targets": [
+        "friendly",
+        "allFriendly"
+      ]
     },
     {
       "id": "nextIncome",
@@ -1077,7 +1698,9 @@
         "he": "החלשת התקפה",
         "en": "Weaken attack"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "destroy",
@@ -1085,7 +1708,9 @@
         "he": "השמדה",
         "en": "Destroy"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "drainEnergy",
@@ -1093,7 +1718,9 @@
         "he": "שאיבת אנרגיה",
         "en": "Drain energy"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "draw",
@@ -1125,7 +1752,9 @@
         "he": "שיתוק",
         "en": "Paralyze"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "paralyzeDamage",
@@ -1133,7 +1762,9 @@
         "he": "שיתוק ונזק",
         "en": "Paralyze and damage"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "poisonTarget",
@@ -1141,7 +1772,9 @@
         "he": "הרעלה",
         "en": "Poison"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "curse",
@@ -1149,7 +1782,9 @@
         "he": "קללה",
         "en": "Curse"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "freeze",
@@ -1157,7 +1792,9 @@
         "he": "קיפאון",
         "en": "Freeze"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "exalt",
@@ -1165,7 +1802,10 @@
         "he": "התעלות",
         "en": "Exaltation"
       },
-      "targets": ["friendly", "allFriendly"]
+      "targets": [
+        "friendly",
+        "allFriendly"
+      ]
     },
     {
       "id": "vacuum",
@@ -1173,7 +1813,9 @@
         "he": "הורדת אנ״ח ליריב",
         "en": "Drain enemy energy"
       },
-      "targets": ["enemyPlayer"]
+      "targets": [
+        "enemyPlayer"
+      ]
     },
     {
       "id": "mindControl",
@@ -1181,7 +1823,9 @@
         "he": "שטיפת מוח",
         "en": "Mind control"
       },
-      "targets": ["enemy"]
+      "targets": [
+        "enemy"
+      ]
     },
     {
       "id": "bounce",
@@ -1189,7 +1833,9 @@
         "he": "החזרה ליד",
         "en": "Return to hand"
       },
-      "targets": ["anyMonster"]
+      "targets": [
+        "anyMonster"
+      ]
     },
     {
       "id": "resurrect",
@@ -1197,7 +1843,17 @@
         "he": "תחיית המתים",
         "en": "Raise the dead"
       },
-      "targets": ["underworld"]
+      "targets": [
+        "underworld"
+      ]
+    },
+    {
+      "id": "burnTarget",
+      "name": {
+        "he": "הצתה",
+        "en": "Ignite"
+      },
+      "targets": []
     }
   ],
   "races": [

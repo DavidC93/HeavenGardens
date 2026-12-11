@@ -3,6 +3,7 @@ import { requireUser } from "./_lib/auth.mjs";
 import { handleError, json, methodNotAllowed, readJson } from "./_lib/http.mjs";
 import { rateLimit } from "./_lib/ratelimit.mjs";
 import { ECONOMY, deckOwnershipProblems, httpError, maxDecks } from "./_lib/economy.mjs";
+import { isTester } from "./_lib/testers.mjs";
 
 /**
  * Saved decks. A player keeps up to ECONOMY.decks.free decks (more with bought slots); a deck may be an unfinished
@@ -46,14 +47,16 @@ function deckShape(counts, godIds) {
 const isComplete = ({ size, gods }) => size >= DECK_MIN_SIZE && size <= DECK_MAX_SIZE && gods >= MIN_GODS && gods <= MAX_GODS;
 
 /** Checks the cards (known, owned, within the limits) and returns the cleaned counts with the deck's shape. */
-async function checkCards(sql, userId, rawCounts) {
+async function checkCards(sql, userId, rawCounts, tester = false) {
   const counts = normalizeCounts(rawCounts);
   const cardIds = Object.keys(counts);
+  // testers may also use drafts
   const rows = cardIds.length === 0 ? [] : await sql`
-    select id, coalesce((payload->>'god')::boolean, false) as god
+    select id, active, coalesce((payload->>'god')::boolean, false) as god
     from cards
-    where id = any(${cardIds}) and active = true
+    where id = any(${cardIds}) and (active = true or ${tester})
   `;
+  const drafts = new Set(rows.filter(row => !row.active).map(row => row.id));
   const existing = new Set(rows.map(row => row.id));
   if (cardIds.some(id => !existing.has(id))) throw httpError(400, "unknown_card");
   const godIds = new Set(rows.filter(row => row.god).map(row => row.id));
@@ -62,7 +65,8 @@ async function checkCards(sql, userId, rawCounts) {
   // a draft may be short, but never over the limits
   if (shape.size > DECK_MAX_SIZE || shape.gods > MAX_GODS) throw httpError(400, "invalid_deck");
   // decks are built from the player's own collection
-  const missing = await deckOwnershipProblems(sql, userId, counts);
+  // a tester plays drafts without owning them
+  const missing = (await deckOwnershipProblems(sql, userId, counts)).filter(id => !drafts.has(id));
   if (missing.length > 0) {
     const err = httpError(400, "cards_not_owned");
     err.extra = { cards: missing };
@@ -71,12 +75,12 @@ async function checkCards(sql, userId, rawCounts) {
   return { counts, shape };
 }
 
-async function godIdsOf(sql) {
-  const rows = await sql`select id from cards where active = true and coalesce((payload->>'god')::boolean, false)`;
+async function godIdsOf(sql, tester = false) {
+  const rows = await sql`select id from cards where (active = true or ${tester}) and coalesce((payload->>'god')::boolean, false)`;
   return new Set(rows.map(r => r.id));
 }
 
-async function listDecks(sql, userId) {
+async function listDecks(sql, userId, tester = false) {
   const [decks, cards, wallets, godIds] = await Promise.all([
     sql`select id, name, is_active, position, updated_at from user_decks where user_id = ${userId} order by position, created_at`,
     sql`
@@ -85,7 +89,7 @@ async function listDecks(sql, userId) {
       where d.user_id = ${userId}
     `,
     sql`select deck_slots from player_wallets where user_id = ${userId}`,
-    godIdsOf(sql)
+    godIdsOf(sql, tester)
   ]);
   const bought = Number(wallets[0]?.deck_slots || 0);
   return {
@@ -117,10 +121,10 @@ function cleanName(name) {
   return String(name || "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
 }
 
-async function saveDeck(sql, userId, body) {
+async function saveDeck(sql, userId, body, tester = false) {
   const name = cleanName(body.name);
   if (!name) throw httpError(400, "name_required");
-  const { counts, shape } = await checkCards(sql, userId, body.counts);
+  const { counts, shape } = await checkCards(sql, userId, body.counts, tester);
   let deckId = body.id ? String(body.id) : null;
 
   const [taken] = await sql`select id from user_decks where user_id = ${userId} and name = ${name} and id::text <> ${deckId || ""}`;
@@ -169,9 +173,10 @@ export async function handler(event) {
   try {
     const user = await requireUser(event);
     const sql = db();
+    const tester = await isTester(sql, user);
 
     if (event.httpMethod === "GET") {
-      if (event.queryStringParameters?.all) return json(200, await listDecks(sql, user.id));
+      if (event.queryStringParameters?.all) return json(200, await listDecks(sql, user.id, tester));
       const rows = await sql`
         select c.card_id, c.quantity
         from user_decks d
@@ -195,11 +200,11 @@ export async function handler(event) {
     let id = null;
     switch (body.action) {
       case "save":
-        id = await saveDeck(sql, user.id, body);
+        id = await saveDeck(sql, user.id, body, tester);
         break;
       case "activate": {
         const deckId = String(body.id || "");
-        const list = await listDecks(sql, user.id);
+        const list = await listDecks(sql, user.id, tester);
         const deck = list.decks.find(d => d.id === deckId);
         if (!deck) throw httpError(404, "deck_not_found");
         if (!deck.complete) throw httpError(400, "deck_incomplete");
@@ -213,7 +218,7 @@ export async function handler(event) {
         if (removed.length === 0) throw httpError(404, "deck_not_found");
         // the active deck is gone: play with the most recently saved complete deck, if there is one
         if (removed[0].is_active) {
-          const list = await listDecks(sql, user.id);
+          const list = await listDecks(sql, user.id, tester);
           const next = list.decks.filter(d => d.complete).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))[0];
           if (next) await activate(sql, user.id, next.id);
         }
@@ -222,7 +227,7 @@ export async function handler(event) {
       default:
         throw httpError(400, "unknown_action");
     }
-    return json(200, { id, ...(await listDecks(sql, user.id)) });
+    return json(200, { id, ...(await listDecks(sql, user.id, tester)) });
   } catch (error) {
     if (error?.extra && error.statusCode) return json(error.statusCode, { error: error.publicCode, ...error.extra });
     return handleError(error);

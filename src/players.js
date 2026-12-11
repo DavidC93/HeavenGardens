@@ -171,6 +171,7 @@ export async function renderPlayer(root, id) {
       rankPanel(player.id, data.rank, player.nickname, data.leagues, () => renderPlayer(root, id)),
       grantPanel(player.id, show),
       passwordPanel(player, () => renderPlayer(root, id)),
+      testerPanel(player),
       collectionPanel(state),
       historyPanel(events));
   }
@@ -351,6 +352,24 @@ function randomPassword(length = 10) {
 }
 
 /** A new password for a player who forgot theirs: they sign in with their email and it, and every old session ends. */
+// A tester sees the draft cards in the tester app version and may put them in decks (never in the collection).
+function testerPanel(player) {
+  const admin = player.role === "admin";
+  const box = h("input", { type: "checkbox", checked: admin || player.tester === true, disabled: admin });
+  box.addEventListener("change", async () => {
+    box.disabled = true;
+    const res = await api.post("admin-players", { action: "setTester", userId: player.id, on: box.checked });
+    box.disabled = false;
+    if (!res.ok) { box.checked = !box.checked; toast(res.data?.error || t("networkError"), "error"); return; }
+    player.tester = res.data.tester;
+    toast(t(res.data.tester ? "tester.on" : "tester.off"));
+  });
+  return h("section", { class: "panel" },
+    h("h3", { class: "section" }, icon("flask"), " ", t("tester.title")),
+    h("div", { class: "hint" }, t(admin ? "tester.adminHint" : "tester.hint")),
+    h("label", { class: "check" }, box, t("tester.label")));
+}
+
 function passwordPanel(player, refresh) {
   const panel = (...body) => h("section", { class: "panel", id: "password-panel" },
     h("h3", { class: "section" }, icon("key"), " ", t("passwordTitle")), ...body);

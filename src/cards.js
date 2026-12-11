@@ -2,7 +2,7 @@ import { api } from "./api.js";
 import { h, clear, icon, toast } from "./dom.js";
 import { t } from "./i18n.js";
 import {
-  rules, abilityName, abilityDesc, abilityColor, abilityBase, warName, war, rarityName, raceName, targetName, effect,
+  rules, ability, abilityName, abilityDesc, abilityColor, abilityBase, warName, war, rarityName, raceName, targetName, effect,
   effectName, maxAbilities, RARITY_COLORS,
 } from "./rules.js";
 
@@ -387,6 +387,9 @@ export function renderCardEditor(root, id, onDone) {
         h("button", { type: "button", class: "btn ghost sq", onclick: () => dialog.close(), "aria-label": "close" }, icon("close"))),
       search, list);
     const taken = new Set(d.abilities.map(abilityBase));
+    // at most one active ability per card; abilities the store app does not know yet go on drafts only
+    const hasActive = d.abilities.some(x => ability(x)?.active === true);
+    const draftCard = isNew || original?.draft === true;
     function fill() {
       clear(list);
       const q = search.value.trim().toLowerCase();
@@ -400,15 +403,22 @@ export function renderCardEditor(root, id, onDone) {
       }
       for (const [base, levels] of groups) {
         const used = taken.has(base);
-        const group = h("div", { class: "picker-group" + (used ? " used" : "") });
+        const secondActive = !used && levels[0].active === true && hasActive;
+        const tooNew = !used && !!levels[0].newIn && !draftCard;
+        const off = used || secondActive || tooNew;
+        const group = h("div", { class: "picker-group" + (off ? " used" : "") });
         for (const a of levels)
           group.append(h("button", {
-            type: "button", class: "picker-item", disabled: used, style: { "--ab": a.color },
+            type: "button", class: "picker-item", disabled: off, style: { "--ab": a.color },
             onclick: () => { d.abilities.push(a.id); dialog.close(); buildForm(); changed(); },
           },
             h("span", { class: "ability-dot big" }),
-            h("span", { class: "grow" }, h("span", { class: "ability-name" }, abilityName(a.id)), h("span", { class: "ability-desc" }, abilityDesc(a.id)))));
+            h("span", { class: "grow" },
+              h("span", { class: "ability-name" }, abilityName(a.id), a.active ? h("span", { class: "active-badge" }, t("activeBadge", a.cost)) : null),
+              h("span", { class: "ability-desc" }, abilityDesc(a.id)))));
         if (used) group.append(h("div", { class: "hint" }, t("sameAbility")));
+        else if (secondActive) group.append(h("div", { class: "hint" }, t("oneActive")));
+        else if (tooNew) group.append(h("div", { class: "hint" }, t("newOnlyDraft", levels[0].newIn)));
         list.append(group);
       }
     }
